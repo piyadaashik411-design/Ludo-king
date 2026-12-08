@@ -60,7 +60,7 @@
     .f1{transform:rotateY(0deg) translateZ(16px)} .f2{transform:rotateY(90deg) translateZ(16px)} .f3{transform:rotateX(90deg) translateZ(16px)}
     .f4{transform:rotateX(-90deg) translateZ(16px)} .f5{transform:rotateY(-90deg) translateZ(16px)} .f6{transform:rotateY(180deg) translateZ(16px)}
 
-    /* FLAT 2D CLASSIC LUDO BOARD (Exact Match to Uploaded Reference Image) */
+    /* FLAT 2D CLASSIC LUDO BOARD */
     .board-wrap {
       position:relative;
       width:100%;
@@ -85,7 +85,7 @@
     .c-yellow { background:#ffd500; }
     .c-blue { background:#0088ee; }
 
-    /* 4 Corner Yards: 1-cell (6.6667% of board) colored border + Rounded White Box + 4 Solid Colored Dots */
+    /* 4 Corner Yards */
     .yard-box { position:absolute; width:40%; height:40%; padding:6.6667%; pointer-events:none; border:0.5px solid rgba(30,41,59,.45); }
     .yard-green { left:0; top:0; background:#009933; }
     .yard-yellow { right:0; top:0; background:#ffd500; }
@@ -114,7 +114,7 @@
     .slot-blue { background:#0088ee; }
     .slot-red { background:#ee1c25; }
 
-    /* Center Home Triangles matching Top=Yellow, Right=Blue, Bottom=Red, Left=Green */
+    /* Center Home Triangles */
     .center-home {
       position:absolute;
       left:40%;
@@ -134,6 +134,36 @@
         linear-gradient(-45deg, transparent 49.1%, rgba(30,41,59,.55) 49.5%, rgba(30,41,59,.55) 50.5%, transparent 50.9%);
     }
 
+    /* Single Token Home Entry Sparkle Burst */
+    #home-burst-layer { position:absolute; inset:0; pointer-events:none; z-index:25; overflow:hidden; }
+    .home-spark {
+      position:absolute;
+      left:50%;
+      top:50%;
+      font-size:18px;
+      font-weight:900;
+      animation:sparkFly .85s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform:translate(-50%,-50%) scale(.4) rotate(0deg); opacity:1; }
+      100% { transform:translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(180deg); opacity:0; }
+    }
+    .home-pulse-ring {
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:22%;
+      height:22%;
+      border-radius:50%;
+      border:4px solid #fde047;
+      box-shadow:0 0 18px #facc15;
+      animation:ringExpand .75s ease-out forwards;
+    }
+    @keyframes ringExpand {
+      0% { transform:translate(-50%,-50%) scale(.5); opacity:1; }
+      100% { transform:translate(-50%,-50%) scale(2.1); opacity:0; }
+    }
+
     #pawn-layer { position:absolute; inset:0; pointer-events:none; z-index:10; }
     .pawn-unit { position:absolute; width:7.2%; height:7.2%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; transition:transform .15s ease; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
     .pawn-ring { position:absolute; bottom:-3px; width:96%; height:96%; border-radius:50%; border:2.5px dashed #1e293b; opacity:0; pointer-events:none; }
@@ -141,6 +171,98 @@
     @keyframes spin { from{transform:rotate(0deg) scale(1.1)} to{transform:rotate(360deg) scale(1.1)} }
     .emoji-bar { display:flex; justify-content:center; gap:8px; }
     .emoji-btn { background:rgba(6,24,64,.88); border:1.5px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
+
+    /* GRAND CHAMPIONSHIP FINAL VICTORY STAGE OVERLAY */
+    #victory-stage {
+      position:fixed;
+      inset:0;
+      background:radial-gradient(circle at 50% 42%, rgba(30,64,175,.95) 0%, rgba(5,15,45,.98) 75%);
+      z-index:400;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      overflow:hidden;
+    }
+    #victory-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+    .victory-rays {
+      position:absolute;
+      width:150vmax;
+      height:150vmax;
+      background:repeating-conic-gradient(from 0deg, rgba(250,204,21,.16) 0deg 10deg, transparent 10deg 20deg);
+      animation:rotateRays 16s linear infinite;
+      pointer-events:none;
+      z-index:0;
+    }
+    @keyframes rotateRays { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    .victory-card {
+      position:relative;
+      z-index:2;
+      width:100%;
+      max-width:365px;
+      background:linear-gradient(180deg, rgba(17,58,138,.96) 0%, rgba(7,25,68,.98) 100%);
+      border:3px solid #facc15;
+      border-radius:26px;
+      padding:22px 16px 18px;
+      text-align:center;
+      box-shadow:0 0 40px rgba(250,204,21,.55), 0 18px 36px rgba(0,0,0,.75);
+      animation:stagePopIn .55s cubic-bezier(.17,.89,.32,1.27) forwards;
+    }
+    @keyframes stagePopIn {
+      0% { transform:scale(.45) translateY(40px); opacity:0; }
+      100% { transform:scale(1) translateY(0); opacity:1; }
+    }
+    .trophy-hero {
+      font-size:74px;
+      line-height:1;
+      display:inline-block;
+      filter:drop-shadow(0 6px 16px rgba(250,204,21,.85));
+      animation:trophyFloat 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes trophyFloat {
+      0% { transform:translateY(0) scale(1) rotate(-3deg); }
+      100% { transform:translateY(-8px) scale(1.08) rotate(3deg); }
+    }
+    .champ-ribbon {
+      margin:8px auto 10px;
+      background:linear-gradient(180deg,#ef4444,#b91c1c);
+      border:2.5px solid #fde047;
+      border-radius:999px;
+      padding:5px 18px;
+      display:inline-block;
+      font-size:13px;
+      font-weight:900;
+      letter-spacing:1.8px;
+      color:#fde047;
+      text-shadow:0 2px 3px rgba(0,0,0,.7);
+      box-shadow:0 4px 12px rgba(0,0,0,.45);
+    }
+    .winner-headline {
+      font-size:24px;
+      font-weight:900;
+      color:#ffffff;
+      text-shadow:0 2px 8px rgba(250,204,21,.6);
+      margin-bottom:4px;
+    }
+    .winner-sub {
+      font-size:12.5px;
+      font-weight:700;
+      color:#bae6fd;
+      margin-bottom:12px;
+    }
+    .victory-stats-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:6px;
+      background:rgba(4,14,38,.75);
+      border:1.5px solid rgba(250,204,21,.45);
+      border-radius:14px;
+      padding:9px 6px;
+      margin-bottom:12px;
+    }
+    .v-stat-num { font-size:16px; font-weight:900; color:#fde047; }
+    .v-stat-lbl { font-size:10px; font-weight:700; color:#cbd5e1; margin-top:1px; }
 
     /* STATISTICS & FULL ACCOUNT PROFILE OVERLAY */
     #profile-overlay { position:fixed; inset:0; background:rgba(3,10,28,.9); z-index:200; display:flex; justify-content:center; align-items:flex-start; padding:10px 8px; overflow-y:auto; }
@@ -312,6 +434,7 @@
         <div class="yard-box yard-blue"><div class="yard-inner"><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div></div></div>
         <div class="yard-box yard-red"><div class="yard-inner"><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div></div></div>
         <div class="center-home"></div>
+        <div id="home-burst-layer"></div>
         <div id="pawn-layer"></div>
       </div>
       <div class="pods-row">
@@ -338,6 +461,24 @@
       <div class="ad-placeholder">📢 Paste your Adsterra / Monetag Banner Ad code here (320×50)</div>
     </div>
     <!-- ========== END AD CODE ========== -->
+  </div>
+
+  <!-- GRAND CHAMPIONSHIP FINAL VICTORY STAGE OVERLAY -->
+  <div id="victory-stage" class="hidden">
+    <div class="victory-rays"></div>
+    <canvas id="victory-canvas"></canvas>
+    <div class="victory-card">
+      <div class="trophy-hero">🏆</div>
+      <div><span class="champ-ribbon" id="v-stage-tag">GRAND FINAL CHAMPION</span></div>
+      <div class="winner-headline" id="v-winner-name">MoonRio Wins!</div>
+      <div class="winner-sub" id="v-winner-sub">All 4 Tokens Reached Home! +500 Coins & +100 Points</div>
+      <div class="victory-stats-grid">
+        <div><div class="v-stat-num" id="v-st-played">1</div><div class="v-stat-lbl">PLAYED</div></div>
+        <div><div class="v-stat-num" id="v-st-won">1</div><div class="v-stat-lbl">WON</div></div>
+        <div><div class="v-stat-num" id="v-st-pts">100</div><div class="v-stat-lbl">POINTS</div></div>
+      </div>
+      <button class="btn-gold" onclick="closeVictoryStage();goHome();">🏠 Back to Home</button>
+    </div>
   </div>
 
   <!-- FULL PLAYER PROFILE, STATISTICS & PERSISTENT ACCOUNT SYSTEM -->
@@ -752,7 +893,7 @@
       toast('💎 +100 Diamonds added!');
     }
 
-    /* Core Ludo Engine: Exact Layout of Reference Image (Top-Left=Green, Top-Right=Yellow, Bottom-Right=Blue, Bottom-Left=Red) */
+    /* Core Ludo Engine */
     const COLORS=['red','green','yellow','blue'];
     const USER_COLOR='red';
     const PAWN_PALETTE = {
@@ -777,7 +918,7 @@
       red:[[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]]
     };
     const GOAL={red:[7.85,7],green:[7,6.15],yellow:[6.15,7],blue:[7,7.85]};
-    let soundOn=true, actx=null, state=null, busy=false, deferredPrompt=null;
+    let soundOn=true, actx=null, state=null, busy=false, deferredPrompt=null, victoryAnimId=null;
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
 
     function tone(f,t='sine',d=.09,g=.14,dl=0){
@@ -791,11 +932,121 @@
         o.connect(gn);gn.connect(actx.destination);o.start(actx.currentTime+dl);o.stop(actx.currentTime+dl+d);
       }catch{}
     }
+
+    /* 1. Distinct Celebratory Bell & Chime Sound when ANY Token Enters Home */
+    function playTokenHomeSound(){
+      if(!soundOn)return;
+      const notes=[
+        {f:523.25,t:'triangle',d:.18,g:.18,dl:0.00},
+        {f:659.25,t:'triangle',d:.18,g:.18,dl:0.07},
+        {f:783.99,t:'triangle',d:.20,g:.20,dl:0.14},
+        {f:1046.50,t:'sine',   d:.42,g:.22,dl:0.21},
+        {f:1318.51,t:'sine',   d:.45,g:.15,dl:0.25},
+        {f:1567.98,t:'sine',   d:.50,g:.14,dl:0.29}
+      ];
+      notes.forEach(n=>tone(n.f,n.t,n.d,n.g,n.dl));
+    }
+
+    /* Visual Sparkle Burst over Center Home Triangle */
+    function triggerTokenHomeBurst(col){
+      const layer=document.getElementById('home-burst-layer');
+      if(!layer)return;
+      const ring=document.createElement('div');
+      ring.className='home-pulse-ring';
+      ring.style.borderColor=PAWN_PALETTE[col].main;
+      layer.appendChild(ring);
+      setTimeout(()=>ring.remove(),800);
+
+      const icons=['⭐','✨','🌟','🎉','💫'];
+      for(let i=0;i<10;i++){
+        const sp=document.createElement('div');
+        sp.className='home-spark';
+        const ang=(Math.PI*2*i)/10;
+        const dist=58+Math.random()*34;
+        sp.style.setProperty('--tx',`${Math.cos(ang)*dist}px`);
+        sp.style.setProperty('--ty',`${Math.sin(ang)*dist}px`);
+        sp.textContent=icons[i%icons.length];
+        layer.appendChild(sp);
+        setTimeout(()=>sp.remove(),900);
+      }
+    }
+
+    /* 2. Grand Championship Tournament Final Fanfare Sound */
+    function playChampionshipFanfare(){
+      if(!soundOn)return;
+      const fanfare=[
+        {f:392.00,t:'sawtooth',d:.16,g:.14,dl:0.00},
+        {f:523.25,t:'sawtooth',d:.16,g:.15,dl:0.13},
+        {f:659.25,t:'sawtooth',d:.16,g:.16,dl:0.26},
+        {f:783.99,t:'triangle',d:.32,g:.20,dl:0.39},
+        {f:659.25,t:'triangle',d:.16,g:.16,dl:0.65},
+        {f:783.99,t:'triangle',d:.16,g:.18,dl:0.79},
+        {f:1046.50,t:'triangle',d:.75,g:.24,dl:0.94},
+        {f:523.25,t:'sine',    d:.75,g:.16,dl:0.94},
+        {f:659.25,t:'sine',    d:.75,g:.16,dl:0.94},
+        {f:1318.51,t:'sine',   d:.65,g:.14,dl:1.05}
+      ];
+      fanfare.forEach(n=>tone(n.f,n.t,n.d,n.g,n.dl));
+    }
+
+    /* Grand Championship Victory Stage & Confetti Fireworks Animation */
+    function showChampionshipVictory(winnerName, isUserWin){
+      playChampionshipFanfare();
+      const stage=document.getElementById('victory-stage');
+      document.getElementById('v-stage-tag').textContent=isUserWin?'GRAND FINAL CHAMPION':'TOURNAMENT FINALE';
+      document.getElementById('v-winner-name').textContent=`${winnerName} Wins!`;
+      document.getElementById('v-winner-sub').textContent=isUserWin
+        ?'All 4 Tokens Home! +500 Coins & +100 Points'
+        :`Played: ${profile.played} • Won: ${profile.won} • Lost: ${profile.lost}`;
+      document.getElementById('v-st-played').textContent=profile.played;
+      document.getElementById('v-st-won').textContent=profile.won;
+      document.getElementById('v-st-pts').textContent=profile.rating;
+      stage.classList.remove('hidden');
+
+      const canvas=document.getElementById('victory-canvas');
+      const ctx=canvas.getContext('2d');
+      canvas.width=window.innerWidth;
+      canvas.height=window.innerHeight;
+      const palette=['#facc15','#ef4444','#22c55e','#38bdf8','#f472b6','#ffffff'];
+      const pieces=Array.from({length:95},()=>({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height-canvas.height,
+        w:6+Math.random()*7,
+        h:10+Math.random()*8,
+        vy:2.2+Math.random()*3.4,
+        vx:(Math.random()-0.5)*2.4,
+        rot:Math.random()*Math.PI*2,
+        vr:(Math.random()-0.5)*0.14,
+        color:palette[Math.floor(Math.random()*palette.length)]
+      }));
+
+      if(victoryAnimId)cancelAnimationFrame(victoryAnimId);
+      (function loop(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pieces.forEach(p=>{
+          p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+          if(p.y>canvas.height+20){p.y=-15;p.x=Math.random()*canvas.width;}
+          ctx.save();
+          ctx.translate(p.x,p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle=p.color;
+          ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+          ctx.restore();
+        });
+        victoryAnimId=requestAnimationFrame(loop);
+      })();
+    }
+
+    function closeVictoryStage(){
+      if(victoryAnimId){cancelAnimationFrame(victoryAnimId);victoryAnimId=null;}
+      document.getElementById('victory-stage').classList.add('hidden');
+    }
+
     function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2300);}
     function showModal(h){document.getElementById('modal-content').innerHTML=h;document.getElementById('modal-backdrop').classList.remove('hidden');}
     function closeModal(){document.getElementById('modal-backdrop').classList.add('hidden');}
 
-    /* Build Flat 2D 15x15 Board matching Reference Picture */
+    /* Build Flat 2D 15x15 Board */
     (()=>{
       const g=document.getElementById('board-grid');
       const starCoords=new Set([...SAFE].map(i=>TRACK[i].join(',')));
@@ -830,7 +1081,7 @@
       });
     })();
 
-    /* Exact Location-Pin Style Pawns */
+    /* Location-Pin Style Pawns */
     const pawnEls={};
     (()=>{
       const ly=document.getElementById('pawn-layer');
@@ -982,7 +1233,11 @@
           state.pawns[col][idx]=tgt;
           let bonus=state.dice===6;
           if(tgt===56){
-            bonus=true;toast('🎉 Token reached Home!');
+            bonus=true;
+            const homeDoneCount=state.pawns[col].filter(s=>s===56).length;
+            playTokenHomeSound();
+            triggerTokenHomeBurst(col);
+            toast(`🎉 Token Safe at Home! (${homeDoneCount}/4)`);
             if(col===USER_COLOR){profile.captured++;profile.rating+=15;addXp(20);saveProfile();}
           }
           if(tgt>=0&&tgt<=50){
@@ -998,14 +1253,17 @@
           }
           if(state.pawns[col].every(s=>s===56)){
             state.phase='OVER';try{localStorage.removeItem('ludo_save');}catch{}busy=false;
+            render();
             profile.played++;
-            if(col===USER_COLOR){
-              profile.won++;profile.streak++;profile.coins+=500;profile.rating+=100;addXp(50);
+            const isUserWin=(col===USER_COLOR);
+            if(isUserWin){
+              profile.won++;profile.streak++;profile.tourney++;profile.coins+=500;profile.rating+=100;addXp(50);
             } else {
               profile.lost++;profile.streak=0;profile.rating=Math.max(0,profile.rating-10);addXp(10);
             }
             saveProfile();
-            showModal(`<div class="modal-title">🏆 ${state.seats[col].name} Wins!</div><p style="text-align:center;font-size:13px;margin-bottom:8px;">Played: ${profile.played} | Won: ${profile.won} | Lost: ${profile.lost} | Points: ${profile.rating}</p><button class="btn-gold" onclick="closeModal();goHome()">🏠 Home Screen</button>`);return;
+            setTimeout(()=>showChampionshipVictory(state.seats[col].name, isUserWin), 320);
+            return;
           }
           busy=false;
           if(bonus){state.phase='ROLL';render();}else nextTurn();
