@@ -89,7 +89,7 @@
     .c-blue { background:linear-gradient(145deg,#38bdf8 0%,#1d4ed8 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.45); }
     .c-star-safe { background:linear-gradient(145deg,#fef9c3 0%,#fde68a 100%); }
 
-    /* Royal Yard Boxes with Inner Pedestals & Subtle Watermark */
+    /* Royal Yard Boxes with Inner Pedestals */
     .yard-box { position:absolute; width:40%; height:40%; padding:5.8%; pointer-events:none; border:1px solid rgba(15,23,42,.25); }
     .yard-red { left:0; top:0; background:radial-gradient(circle at 30% 30%,#ff4d6d,#b91c1c); }
     .yard-green { right:0; top:0; background:radial-gradient(circle at 70% 30%,#22c55e,#14532d); }
@@ -110,25 +110,16 @@
       padding:9%;
       position:relative;
     }
-    .yard-inner::after {
-      content:'♛';
-      position:absolute;
-      font-size:16px;
-      opacity:.14;
-      color:#0f172a;
-      pointer-events:none;
-    }
     .yard-slot {
-      width:66%;
-      height:66%;
+      width:62%;
+      height:62%;
       border-radius:50%;
-      box-shadow:inset 0 2px 5px rgba(0,0,0,.35), 0 0 0 2.5px rgba(255,255,255,.9);
-      opacity:.85;
+      opacity:.32;
     }
-    .slot-red { background:radial-gradient(circle at 35% 35%,#fca5a5,#dc2626); }
-    .slot-green { background:radial-gradient(circle at 35% 35%,#86efac,#16a34a); }
-    .slot-yellow { background:radial-gradient(circle at 35% 35%,#fef08a,#eab308); }
-    .slot-blue { background:radial-gradient(circle at 35% 35%,#93c5fd,#1d4ed8); }
+    .slot-red { background:#dc2626; }
+    .slot-green { background:#16a34a; }
+    .slot-yellow { background:#eab308; }
+    .slot-blue { background:#1d4ed8; }
 
     /* Royal Center Home Triangle with Golden Dividers & Crown */
     .center-home {
@@ -167,8 +158,8 @@
     }
 
     #pawn-layer { position:absolute; inset:0; pointer-events:none; z-index:10; }
-    .pawn-unit { position:absolute; width:6.6667%; height:6.6667%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; transition:transform .15s ease; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
-    .pawn-ring { position:absolute; bottom:-2px; width:94%; height:94%; border-radius:50%; border:2.5px dashed #fff; opacity:0; pointer-events:none; }
+    .pawn-unit { position:absolute; width:7.2%; height:7.2%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; transition:transform .15s ease; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+    .pawn-ring { position:absolute; bottom:-3px; width:96%; height:96%; border-radius:50%; border:2.5px dashed #fff; opacity:0; pointer-events:none; }
     .pawn-unit.movable .pawn-ring { opacity:1; animation:spin 1.4s linear infinite; }
     @keyframes spin { from{transform:rotate(0deg) scale(1.1)} to{transform:rotate(360deg) scale(1.1)} }
     .emoji-bar { display:flex; justify-content:center; gap:8px; }
@@ -235,7 +226,6 @@
     .edit-profile-btn { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto; width:62%; background:linear-gradient(180deg,#1e40af,#0f256e); border:2.5px solid #f59e0b; border-radius:999px; padding:6px 12px; color:#fff; font-size:13.5px; font-weight:900; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.45); }
     .back-sq-btn { margin-top:8px; width:38px; height:36px; background:linear-gradient(180deg,#fde047,#eab308); border:2.5px solid #fff; border-radius:10px; color:#1e3a8a; font-size:19px; font-weight:900; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,.5); }
 
-    /* Saved Account Quick-Login Cards */
     .saved-acc-card { display:flex; align-items:center; justify-content:space-between; background:rgba(15,45,105,.85); border:1.5px solid #60a5fa; border-radius:10px; padding:7px 10px; margin-bottom:6px; cursor:pointer; }
     .saved-acc-card:active { transform:scale(.98); }
 
@@ -511,7 +501,6 @@
       return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0') + 'c0651a5a').slice(0, 24);
     }
 
-    /* Persistent Multi-Account Storage (Never loses points on second login) */
     let accountStore = (() => {
       try {
         const raw = JSON.parse(localStorage.getItem('ludo_accounts_v3')) || JSON.parse(localStorage.getItem('ludo_accounts_v2'));
@@ -682,7 +671,6 @@
         profile = accountStore.users[key];
         if (customName) profile.name = customName;
       } else {
-        /* Carry forward current session stats if upgrading from Guest so points are never lost */
         const carry = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
         profile = makeDefaultUser({
           ...carry,
@@ -720,7 +708,6 @@
       saveProfile();
       const idStr = fbContact || fbName.toLowerCase();
       const key = 'fb:' + idStr;
-      /* Match existing account by exact key OR by matching contact/name so second login NEVER resets points */
       const existing = accountStore.users[key] || Object.values(accountStore.users).find(u => u.type === 'facebook' && ((fbContact && u.email === fbContact) || (fbName && u.name.toLowerCase() === fbName.toLowerCase())));
       if (existing) {
         accountStore.currentKey = existing.key;
@@ -788,10 +775,10 @@
       toast('💎 +100 Diamonds added!');
     }
 
-    /* Core Ludo Engine with 8 Visible Safe Star Zones & House-Colored Pawns */
+    /* Core Ludo Engine with 8 Visible Safe Star Zones & Location-Pin Pawns */
     const COLORS=['blue','red','green','yellow'];
     const PAWN_PALETTE = {
-      blue:   { main: '#1d8cf8', light: '#7dd3fc', dark: '#1e3a8a' },
+      blue:   { main: '#1d8cf8', light: '#7dd3fc', dark: '#0c4a6e' },
       red:    { main: '#ef233c', light: '#fca5a5', dark: '#7f1d1d' },
       green:  { main: '#16a34a', light: '#86efac', dark: '#14532d' },
       yellow: { main: '#facc15', light: '#fef08a', dark: '#854d0e' }
@@ -856,7 +843,7 @@
       });
     })();
 
-    /* Build House-Colored Glossy Pawns with Soft White Center Dot */
+    /* Exact Location-Pin Style Pawns matching Uploaded Image (Silver Pin + Colored Center + Double-Ring Base) */
     const pawnEls={};
     (()=>{
       const ly=document.getElementById('pawn-layer');
@@ -865,20 +852,30 @@
         pawnEls[col]=[];
         for(let i=0;i<4;i++){
           const el=document.createElement('div'); el.className='pawn-unit';
-          const gid=`pgrad-${col}-${i}`;
+          const sId=`psilver-${col}-${i}`, cId=`pcore-${col}-${i}`;
           el.innerHTML=`
             <div class="pawn-ring"></div>
-            <svg viewBox="0 0 64 76" width="100%" height="100%" style="overflow:visible">
+            <svg viewBox="0 0 64 78" width="100%" height="100%" style="overflow:visible">
               <defs>
-                <radialGradient id="${gid}" cx="35%" cy="28%" r="70%">
+                <linearGradient id="${sId}" x1="15%" y1="5%" x2="85%" y2="95%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="48%" stop-color="#e2e8f0"/>
+                  <stop offset="100%" stop-color="#94a3b8"/>
+                </linearGradient>
+                <radialGradient id="${cId}" cx="35%" cy="30%" r="70%">
                   <stop offset="0%" stop-color="${pal.light}"/>
-                  <stop offset="55%" stop-color="${pal.main}"/>
+                  <stop offset="52%" stop-color="${pal.main}"/>
                   <stop offset="100%" stop-color="${pal.dark}"/>
                 </radialGradient>
               </defs>
-              <ellipse cx="32" cy="67" rx="14" ry="5.5" fill="${pal.dark}" stroke="${pal.light}" stroke-width="1.5"/>
-              <path d="M32 4 C15 4 5 16 5 31 C5 47 32 65 32 65 C32 65 59 47 59 31 C59 16 49 4 32 4 Z" fill="url(#${gid})" stroke="${pal.dark}" stroke-width="2.5"/>
-              <circle cx="32" cy="29" r="6" fill="rgba(255,255,255,0.82)"/>
+              <!-- Double-ring target pedestal base -->
+              <circle cx="32" cy="63" r="15.5" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.5"/>
+              <circle cx="32" cy="63" r="10.2" fill="#6b1d1a" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+              <!-- Metallic silver location-pin teardrop body -->
+              <path d="M32 3 C15.5 3 5.5 15 5.5 29.5 C5.5 44.5 32 63 32 63 C32 63 58.5 44.5 58.5 29.5 C58.5 15 48.5 3 32 3 Z" fill="url(#${sId})" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- Glossy house-colored center circle -->
+              <circle cx="32" cy="28" r="13.2" fill="url(#${cId})" stroke="#475569" stroke-width="1.4"/>
+              <ellipse cx="28" cy="22.5" rx="5.5" ry="3.2" transform="rotate(-25 28 22.5)" fill="rgba(255,255,255,0.42)"/>
             </svg>`;
           el.onclick=()=>movePawn(col,i);
           ly.appendChild(el); pawnEls[col].push(el);
