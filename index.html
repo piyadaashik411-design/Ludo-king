@@ -59,19 +59,118 @@
     .pip.red { background:#dc2626; width:7px; height:7px; }
     .f1{transform:rotateY(0deg) translateZ(16px)} .f2{transform:rotateY(90deg) translateZ(16px)} .f3{transform:rotateX(90deg) translateZ(16px)}
     .f4{transform:rotateX(-90deg) translateZ(16px)} .f5{transform:rotateY(-90deg) translateZ(16px)} .f6{transform:rotateY(180deg) translateZ(16px)}
-    .board-wrap { position:relative; width:100%; aspect-ratio:1/1; background:#fff; border:4px solid #ffd166; border-radius:12px; overflow:hidden; }
+
+    /* UNIQUE ROYAL LUDO BOARD DESIGN */
+    .board-wrap {
+      position:relative;
+      width:100%;
+      aspect-ratio:1/1;
+      background:#fffbeb;
+      border:5px solid #f59e0b;
+      outline:2px solid #fef08a;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 12px 28px rgba(0,0,0,.65), inset 0 0 12px rgba(120,53,15,.35);
+    }
     #board-grid { width:100%; height:100%; display:grid; grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr); }
-    .cell { border:.5px solid rgba(15,23,42,.32); display:grid; place-items:center; color:#1e293b; overflow:hidden; }
-    .c-red{background:var(--red)} .c-green{background:var(--green)} .c-yellow{background:var(--yellow)} .c-blue{background:var(--blue)} .c-white{background:#fff}
-    .yard-box { position:absolute; width:40%; height:40%; padding:6.5%; pointer-events:none; }
-    .yard-inner { width:100%; height:100%; background:#fff; border-radius:14px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; place-items:center; padding:10%; }
-    .yard-slot { width:62%; height:62%; border-radius:50%; opacity:.25; }
-    .center-home { position:absolute; left:40%; top:40%; width:20%; height:20%; background:conic-gradient(from -45deg,var(--green) 0deg 90deg,var(--yellow) 90deg 180deg,var(--blue) 180deg 270deg,var(--red) 270deg 360deg); border:1px solid rgba(0,0,0,.35); pointer-events:none; }
+    .cell {
+      border:.5px solid rgba(30,41,59,.24);
+      display:grid;
+      place-items:center;
+      color:#1e293b;
+      overflow:hidden;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 1px rgba(15,23,42,.1);
+      position:relative;
+    }
+    .c-white { background:linear-gradient(145deg,#ffffff 0%,#f1f5f9 100%); }
+    .c-red { background:linear-gradient(145deg,#ff4d6d 0%,#d90429 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.45); }
+    .c-green { background:linear-gradient(145deg,#22c55e 0%,#15803d 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.45); }
+    .c-yellow { background:linear-gradient(145deg,#fde047 0%,#eab308 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.6); }
+    .c-blue { background:linear-gradient(145deg,#38bdf8 0%,#1d4ed8 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.45); }
+    .c-star-safe { background:linear-gradient(145deg,#fef9c3 0%,#fde68a 100%); }
+
+    /* Royal Yard Boxes with Inner Pedestals & Subtle Watermark */
+    .yard-box { position:absolute; width:40%; height:40%; padding:5.8%; pointer-events:none; border:1px solid rgba(15,23,42,.25); }
+    .yard-red { left:0; top:0; background:radial-gradient(circle at 30% 30%,#ff4d6d,#b91c1c); }
+    .yard-green { right:0; top:0; background:radial-gradient(circle at 70% 30%,#22c55e,#14532d); }
+    .yard-yellow { right:0; bottom:0; background:radial-gradient(circle at 70% 70%,#fde047,#ca8a04); }
+    .yard-blue { left:0; bottom:0; background:radial-gradient(circle at 30% 70%,#38bdf8,#1e3a8a); }
+
+    .yard-inner {
+      width:100%;
+      height:100%;
+      background:linear-gradient(145deg,#ffffff,#f8fafc);
+      border-radius:16px;
+      border:2.5px solid rgba(255,255,255,.9);
+      box-shadow:inset 0 3px 8px rgba(15,23,42,.22), 0 4px 10px rgba(0,0,0,.25);
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:1fr 1fr;
+      place-items:center;
+      padding:9%;
+      position:relative;
+    }
+    .yard-inner::after {
+      content:'♛';
+      position:absolute;
+      font-size:16px;
+      opacity:.14;
+      color:#0f172a;
+      pointer-events:none;
+    }
+    .yard-slot {
+      width:66%;
+      height:66%;
+      border-radius:50%;
+      box-shadow:inset 0 2px 5px rgba(0,0,0,.35), 0 0 0 2.5px rgba(255,255,255,.9);
+      opacity:.85;
+    }
+    .slot-red { background:radial-gradient(circle at 35% 35%,#fca5a5,#dc2626); }
+    .slot-green { background:radial-gradient(circle at 35% 35%,#86efac,#16a34a); }
+    .slot-yellow { background:radial-gradient(circle at 35% 35%,#fef08a,#eab308); }
+    .slot-blue { background:radial-gradient(circle at 35% 35%,#93c5fd,#1d4ed8); }
+
+    /* Royal Center Home Triangle with Golden Dividers & Crown */
+    .center-home {
+      position:absolute;
+      left:40%;
+      top:40%;
+      width:20%;
+      height:20%;
+      background:conic-gradient(from -45deg,#16a34a 0deg 90deg,#eab308 90deg 180deg,#1d4ed8 180deg 270deg,#ef233c 270deg 360deg);
+      border:2px solid #f59e0b;
+      box-shadow:inset 0 0 10px rgba(0,0,0,.35);
+      pointer-events:none;
+      display:grid;
+      place-items:center;
+    }
+    .center-home::before {
+      content:'';
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(45deg, transparent 48.2%, #fef08a 49.2%, #fef08a 50.8%, transparent 51.8%),
+        linear-gradient(-45deg, transparent 48.2%, #fef08a 49.2%, #fef08a 50.8%, transparent 51.8%);
+    }
+    .center-crown-badge {
+      position:relative;
+      z-index:2;
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      background:radial-gradient(circle at 35% 30%,#fef08a,#d97706);
+      border:1.5px solid #fff;
+      display:grid;
+      place-items:center;
+      font-size:12px;
+      box-shadow:0 2px 5px rgba(0,0,0,.5);
+    }
+
     #pawn-layer { position:absolute; inset:0; pointer-events:none; z-index:10; }
-    .pawn-unit { position:absolute; width:6.6667%; height:6.6667%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; transition:transform .15s ease; }
-    .pawn-ring { position:absolute; bottom:-2px; width:92%; height:92%; border-radius:50%; border:2.5px dashed #fff; opacity:0; pointer-events:none; }
+    .pawn-unit { position:absolute; width:6.6667%; height:6.6667%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; transition:transform .15s ease; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+    .pawn-ring { position:absolute; bottom:-2px; width:94%; height:94%; border-radius:50%; border:2.5px dashed #fff; opacity:0; pointer-events:none; }
     .pawn-unit.movable .pawn-ring { opacity:1; animation:spin 1.4s linear infinite; }
-    @keyframes spin { from{transform:rotate(0deg) scale(1.08)} to{transform:rotate(360deg) scale(1.08)} }
+    @keyframes spin { from{transform:rotate(0deg) scale(1.1)} to{transform:rotate(360deg) scale(1.1)} }
     .emoji-bar { display:flex; justify-content:center; gap:8px; }
     .emoji-btn { background:rgba(6,24,64,.88); border:1.5px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
 
@@ -136,13 +235,17 @@
     .edit-profile-btn { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto; width:62%; background:linear-gradient(180deg,#1e40af,#0f256e); border:2.5px solid #f59e0b; border-radius:999px; padding:6px 12px; color:#fff; font-size:13.5px; font-weight:900; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.45); }
     .back-sq-btn { margin-top:8px; width:38px; height:36px; background:linear-gradient(180deg,#fde047,#eab308); border:2.5px solid #fff; border-radius:10px; color:#1e3a8a; font-size:19px; font-weight:900; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,.5); }
 
+    /* Saved Account Quick-Login Cards */
+    .saved-acc-card { display:flex; align-items:center; justify-content:space-between; background:rgba(15,45,105,.85); border:1.5px solid #60a5fa; border-radius:10px; padding:7px 10px; margin-bottom:6px; cursor:pointer; }
+    .saved-acc-card:active { transform:scale(.98); }
+
     /* Ad Banner Slot */
     .ad-banner-box { width:100%; min-height:54px; margin-top:6px; background:rgba(5,20,56,.85); border:1.5px dashed rgba(255,215,0,.5); border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; padding:2px; }
     .ad-placeholder { font-size:11px; color:#fde047; opacity:.85; font-weight:700; }
 
     .toast-bubble { position:fixed; top:64px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.96); border:1.5px solid #ffd166; color:#fff; padding:7px 16px; border-radius:999px; font-size:12px; font-weight:700; z-index:999; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,26,.85); display:grid; place-items:center; padding:16px; z-index:300; }
-    .modal-card { width:100%; max-width:360px; background:linear-gradient(180deg,#13429c,#092154); border:2.5px solid #ffd166; border-radius:20px; padding:18px; color:#fff; }
+    .modal-card { width:100%; max-width:360px; background:linear-gradient(180deg,#13429c,#092154); border:2.5px solid #ffd166; border-radius:20px; padding:18px; color:#fff; max-height:88dvh; overflow-y:auto; }
     .modal-title { font-size:18px; font-weight:900; text-align:center; color:#ffe66d; margin-bottom:10px; }
     .seat-row { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.3); border-radius:10px; padding:7px 10px; margin-bottom:7px; }
     .btn-gold { width:100%; background:linear-gradient(180deg,#ffe66d,#f59e0b); border:2px solid #fff; border-radius:12px; padding:10px; font-size:14px; font-weight:900; color:#3b1700; cursor:pointer; margin-top:8px; }
@@ -237,11 +340,11 @@
       </div>
       <div class="board-wrap">
         <div id="board-grid"></div>
-        <div class="yard-box" style="left:0;top:0;background:var(--red);"><div class="yard-inner"><div class="yard-slot" style="background:var(--red)"></div><div class="yard-slot" style="background:var(--red)"></div><div class="yard-slot" style="background:var(--red)"></div><div class="yard-slot" style="background:var(--red)"></div></div></div>
-        <div class="yard-box" style="right:0;top:0;background:var(--green);"><div class="yard-inner"><div class="yard-slot" style="background:var(--green)"></div><div class="yard-slot" style="background:var(--green)"></div><div class="yard-slot" style="background:var(--green)"></div><div class="yard-slot" style="background:var(--green)"></div></div></div>
-        <div class="yard-box" style="right:0;bottom:0;background:var(--yellow);"><div class="yard-inner"><div class="yard-slot" style="background:var(--yellow)"></div><div class="yard-slot" style="background:var(--yellow)"></div><div class="yard-slot" style="background:var(--yellow)"></div><div class="yard-slot" style="background:var(--yellow)"></div></div></div>
-        <div class="yard-box" style="left:0;bottom:0;background:var(--blue);"><div class="yard-inner"><div class="yard-slot" style="background:var(--blue)"></div><div class="yard-slot" style="background:var(--blue)"></div><div class="yard-slot" style="background:var(--blue)"></div><div class="yard-slot" style="background:var(--blue)"></div></div></div>
-        <div class="center-home"></div>
+        <div class="yard-box yard-red"><div class="yard-inner"><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div></div></div>
+        <div class="yard-box yard-green"><div class="yard-inner"><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div></div></div>
+        <div class="yard-box yard-yellow"><div class="yard-inner"><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div></div></div>
+        <div class="yard-box yard-blue"><div class="yard-inner"><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div></div></div>
+        <div class="center-home"><div class="center-crown-badge">👑</div></div>
         <div id="pawn-layer"></div>
       </div>
       <div class="pods-row">
@@ -270,7 +373,7 @@
     <!-- ========== END AD CODE ========== -->
   </div>
 
-  <!-- FULL PLAYER PROFILE, STATISTICS & MULTI-ACCOUNT LOGIN MODAL -->
+  <!-- FULL PLAYER PROFILE, STATISTICS & PERSISTENT ACCOUNT SYSTEM -->
   <div id="profile-overlay" class="hidden" onclick="if(event.target===this)closeProfile()">
     <div class="stats-shell">
       <div class="stats-ribbon">STATISTICS</div>
@@ -326,7 +429,7 @@
         <div class="social-panel">
           <div class="cloud-row">
             <button class="cloud-btn" onclick="saveCloudData()">☁️ Save Data</button>
-            <button class="cloud-btn" onclick="changeDeviceModal()">📱 Transfer ID</button>
+            <button class="cloud-btn" onclick="changeDeviceModal()">📱 Backup / Restore</button>
             <button class="cloud-btn" onclick="claimDiamonds()">💎 +100</button>
           </div>
           <button class="fb-btn" onclick="openFacebookLogin()">
@@ -408,21 +511,36 @@
       return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0') + 'c0651a5a').slice(0, 24);
     }
 
+    /* Persistent Multi-Account Storage (Never loses points on second login) */
     let accountStore = (() => {
       try {
-        const raw = JSON.parse(localStorage.getItem('ludo_accounts_v2'));
-        if (raw && raw.users && raw.currentKey && raw.users[raw.currentKey]) return raw;
+        const raw = JSON.parse(localStorage.getItem('ludo_accounts_v3')) || JSON.parse(localStorage.getItem('ludo_accounts_v2'));
+        if (raw && raw.users && raw.currentKey && raw.users[raw.currentKey]) {
+          return { lastFbKey: raw.lastFbKey || '', lastEmailKey: raw.lastEmailKey || '', ...raw };
+        }
       } catch {}
       const def = makeDefaultUser();
-      return { currentKey: 'guest', users: { guest: def } };
+      return { currentKey: 'guest', lastFbKey: '', lastEmailKey: '', users: { guest: def } };
     })();
 
     let profile = accountStore.users[accountStore.currentKey];
 
     function saveProfile() {
       accountStore.users[accountStore.currentKey] = profile;
-      try { localStorage.setItem('ludo_accounts_v2', JSON.stringify(accountStore)); } catch {}
+      if (profile.type === 'facebook') accountStore.lastFbKey = accountStore.currentKey;
+      if (profile.type === 'email') accountStore.lastEmailKey = accountStore.currentKey;
+      try { localStorage.setItem('ludo_accounts_v3', JSON.stringify(accountStore)); } catch {}
       syncProfileUI();
+    }
+
+    function switchAccountTo(targetKey) {
+      if (!accountStore.users[targetKey]) return;
+      saveProfile();
+      accountStore.currentKey = targetKey;
+      profile = accountStore.users[targetKey];
+      saveProfile();
+      closeModal();
+      toast(`✅ Switched to ${profile.name} (Points: ${profile.rating})`);
     }
 
     function syncProfileUI() {
@@ -514,15 +632,40 @@
     }
     function editStatusPrompt() { openEditProfile(); }
 
+    function savedAccountsHtml(filterType) {
+      const list = Object.values(accountStore.users).filter(u => u.type === filterType);
+      if (!list.length) return '';
+      return `
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:800;color:#93c5fd;margin-bottom:4px;">Saved ${filterType === 'facebook' ? 'Facebook' : 'Email'} Accounts (Tap to Login):</div>
+          ${list.map(u => `
+            <div class="saved-acc-card" onclick="switchAccountTo('${u.key.replace(/'/g,"\\'")}')">
+              <div>
+                <div style="font-size:13px;font-weight:900;color:#fff;">${u.name} ${accountStore.currentKey===u.key?'✅':''}</div>
+                <div style="font-size:10.5px;color:#cbd5e1;">${u.email || u.uid}</div>
+              </div>
+              <div style="text-align:right;font-size:11px;font-weight:800;color:#fde047;">
+                <div>Pts: ${u.rating}</div>
+                <div>Won: ${u.won}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
     function openEmailLogin() {
+      const prevEmailUser = accountStore.lastEmailKey ? accountStore.users[accountStore.lastEmailKey] : null;
+      const defaultEmail = profile.type === 'email' ? profile.email : (prevEmailUser ? prevEmailUser.email : '');
+      const defaultName = profile.type === 'email' ? profile.name : (prevEmailUser ? prevEmailUser.name : profile.name);
       showModal(`
         <div class="modal-title">✉️ Login with Email ID</div>
-        <p style="font-size:12px;text-align:center;color:#e0f2fe;margin-bottom:6px;">Sign in with your email ID to save all your points, wins, and losses to this account.</p>
+        ${savedAccountsHtml('email')}
         <label class="field-lbl">Email Address:</label>
-        <input class="room-input" id="login-email" type="email" value="${profile.type==='email'?profile.email:''}" placeholder="example@gmail.com" />
+        <input class="room-input" id="login-email" type="email" value="${defaultEmail}" placeholder="example@gmail.com" />
         <label class="field-lbl">Player Name:</label>
-        <input class="room-input" id="login-email-name" maxlength="18" value="${profile.name.replace(/"/g,'&quot;')}" placeholder="Enter your name" />
-        <button class="btn-gold" onclick="submitEmailLogin()">🚀 Login with Email</button>
+        <input class="room-input" id="login-email-name" maxlength="18" value="${defaultName.replace(/"/g,'&quot;')}" placeholder="Enter your name" />
+        <button class="btn-gold" onclick="submitEmailLogin()">🚀 Login & Keep Points</button>
       `);
     }
     function submitEmailLogin() {
@@ -532,15 +675,17 @@
         toast('⚠️ Please enter a valid email address');
         return;
       }
+      saveProfile();
       const key = 'email:' + email;
       if (accountStore.users[key]) {
         accountStore.currentKey = key;
         profile = accountStore.users[key];
         if (customName) profile.name = customName;
       } else {
-        const base = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
+        /* Carry forward current session stats if upgrading from Guest so points are never lost */
+        const carry = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
         profile = makeDefaultUser({
-          ...base,
+          ...carry,
           key,
           type: 'email',
           email,
@@ -551,69 +696,91 @@
       }
       saveProfile();
       closeModal();
-      toast('✅ Logged in with Email: ' + email);
+      toast(`✅ Logged in: ${profile.name} (Points: ${profile.rating})`);
     }
 
     function openFacebookLogin() {
+      const prevFbUser = accountStore.lastFbKey ? accountStore.users[accountStore.lastFbKey] : null;
+      const defaultFbContact = profile.type === 'facebook' ? profile.email : (prevFbUser ? prevFbUser.email : '');
+      const defaultFbName = profile.type === 'facebook' ? profile.name : (prevFbUser ? prevFbUser.name : profile.name);
       showModal(`
         <div class="modal-title">🔵 Login with Facebook</div>
-        <p style="font-size:12px;text-align:center;color:#e0f2fe;margin-bottom:6px;">Log in with your Facebook account to sync and save your points and game progress.</p>
-        <label class="field-lbl">Facebook Profile Name:</label>
-        <input class="room-input" id="fb-name" maxlength="18" value="${profile.name.replace(/"/g,'&quot;')}" placeholder="Facebook Name" />
+        ${savedAccountsHtml('facebook')}
         <label class="field-lbl">Facebook Email or Phone:</label>
-        <input class="room-input" id="fb-contact" value="${profile.type==='facebook'?profile.email:''}" placeholder="Email or Phone" />
+        <input class="room-input" id="fb-contact" value="${defaultFbContact}" placeholder="Email or Phone Number" />
+        <label class="field-lbl">Facebook Profile Name:</label>
+        <input class="room-input" id="fb-name" maxlength="18" value="${defaultFbName.replace(/"/g,'&quot;')}" placeholder="Facebook Name" />
         <button class="btn-gold" onclick="submitFacebookLogin()">🔵 Continue with Facebook</button>
       `);
     }
     function submitFacebookLogin() {
       const fbName = document.getElementById('fb-name').value.trim();
-      const fbContact = document.getElementById('fb-contact').value.trim();
-      if (!fbName) { toast('⚠️ Please enter your Facebook name'); return; }
-      const idStr = (fbContact || fbName).toLowerCase();
+      const fbContact = document.getElementById('fb-contact').value.trim().toLowerCase();
+      if (!fbName && !fbContact) { toast('⚠️ Enter Facebook Name or Email/Phone'); return; }
+      saveProfile();
+      const idStr = fbContact || fbName.toLowerCase();
       const key = 'fb:' + idStr;
-      if (accountStore.users[key]) {
-        accountStore.currentKey = key;
-        profile = accountStore.users[key];
-        profile.name = fbName;
+      /* Match existing account by exact key OR by matching contact/name so second login NEVER resets points */
+      const existing = accountStore.users[key] || Object.values(accountStore.users).find(u => u.type === 'facebook' && ((fbContact && u.email === fbContact) || (fbName && u.name.toLowerCase() === fbName.toLowerCase())));
+      if (existing) {
+        accountStore.currentKey = existing.key;
+        profile = existing;
+        if (fbName) profile.name = fbName;
+        if (fbContact) profile.email = fbContact;
       } else {
-        const base = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
+        const carry = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
         profile = makeDefaultUser({
-          ...base,
+          ...carry,
           key,
           type: 'facebook',
           email: fbContact || fbName,
           uid: genUidFromStr(key),
-          name: fbName
+          name: fbName || fbContact
         });
         accountStore.currentKey = key;
       }
       saveProfile();
       closeModal();
-      toast('✅ Logged in with Facebook!');
+      toast(`✅ Facebook Linked: ${profile.name} (Points: ${profile.rating})`);
     }
 
     function switchToGuest() {
+      saveProfile();
       if (!accountStore.users['guest']) {
         accountStore.users['guest'] = makeDefaultUser();
       }
       accountStore.currentKey = 'guest';
       profile = accountStore.users['guest'];
       saveProfile();
-      toast('👤 Guest Login active (' + profile.name + ')');
+      toast(`👤 Guest Mode (${profile.name} • Points: ${profile.rating})`);
     }
 
     function saveCloudData() {
       saveProfile();
-      toast('☁️ ' + profile.name + "'s points and data saved!");
+      toast(`☁️ Saved! ${profile.name} (Points: ${profile.rating}, Won: ${profile.won})`);
     }
     function changeDeviceModal() {
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ name: profile.name, coins: profile.coins, diamonds: profile.diamonds, played: profile.played, won: profile.won, lost: profile.lost, rating: profile.rating }))));
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ name: profile.name, coins: profile.coins, diamonds: profile.diamonds, played: profile.played, won: profile.won, lost: profile.lost, rating: profile.rating, level: profile.level, xp: profile.xp }))));
       showModal(`
-        <div class="modal-title">📱 Account Backup Code</div>
-        <p style="font-size:12px;text-align:center;margin-bottom:6px;">Copy this backup code to transfer your profile and points to another device:</p>
-        <div class="code-box" style="font-size:11px;word-break:break-all;letter-spacing:0;">${code}</div>
-        <button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};closeModal();toast('📋 Backup code copied!');">📋 Copy Code</button>
+        <div class="modal-title">📱 Backup / Restore Code</div>
+        <p style="font-size:11.5px;text-align:center;margin-bottom:4px;">Copy this code to save your points, or paste a backup code below to restore:</p>
+        <div class="code-box" style="font-size:10px;word-break:break-all;letter-spacing:0;">${code}</div>
+        <button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};toast('📋 Backup code copied!');">📋 Copy My Backup Code</button>
+        <input class="room-input" id="restore-inp" placeholder="Paste backup code here to restore..." />
+        <button class="btn-gold" onclick="restoreFromCode()">♻️ Restore Points</button>
       `);
+    }
+    function restoreFromCode() {
+      try {
+        const raw = document.getElementById('restore-inp').value.trim();
+        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof data.rating === 'number') {
+          Object.assign(profile, data);
+          saveProfile();
+          closeModal();
+          toast('✅ Points & Profile Restored!');
+        } else { toast('⚠️ Invalid backup code'); }
+      } catch { toast('⚠️ Invalid backup code'); }
     }
     function claimDiamonds() {
       profile.diamonds += 100;
@@ -621,10 +788,15 @@
       toast('💎 +100 Diamonds added!');
     }
 
-    /* Core Ludo Engine with 8 Visible Safe Star Zones */
-    const COLORS=['blue','red','green','yellow'], HEX={blue:'#1d8cf8',red:'#ef233c',green:'#16a34a',yellow:'#eab308'};
+    /* Core Ludo Engine with 8 Visible Safe Star Zones & House-Colored Pawns */
+    const COLORS=['blue','red','green','yellow'];
+    const PAWN_PALETTE = {
+      blue:   { main: '#1d8cf8', light: '#7dd3fc', dark: '#1e3a8a' },
+      red:    { main: '#ef233c', light: '#fca5a5', dark: '#7f1d1d' },
+      green:  { main: '#16a34a', light: '#86efac', dark: '#14532d' },
+      yellow: { main: '#facc15', light: '#fef08a', dark: '#854d0e' }
+    };
     const OFFSET={blue:0,red:13,green:26,yellow:39};
-    /* All 8 Safe Star indices around the 52-tile track (4 colored start stars + 4 white safe stars) */
     const SAFE=new Set([0,8,13,21,26,34,39,47]);
     const TRACK=[[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6]];
     const HOME={blue:[[13,7],[12,7],[11,7],[10,7],[9,7]],red:[[7,1],[7,2],[7,3],[7,4],[7,5]],green:[[1,7],[2,7],[3,7],[4,7],[5,7]],yellow:[[7,13],[7,12],[7,11],[7,10],[7,9]]};
@@ -648,10 +820,13 @@
     function showModal(h){document.getElementById('modal-content').innerHTML=h;document.getElementById('modal-backdrop').classList.remove('hidden');}
     function closeModal(){document.getElementById('modal-backdrop').classList.add('hidden');}
 
+    /* Build Unique 15x15 Board with 8 Safe Stars & Entry Arrows */
     (()=>{
       const g=document.getElementById('board-grid');
       const starCoords=new Set([...SAFE].map(i=>TRACK[i].join(',')));
       const coloredStarts=new Set(['13,6','6,1','1,8','8,13']);
+      const entryArrows={'14,7':'↑','7,0':'→','0,7':'↓','7,14':'←'};
+      const arrowColors={'14,7':'#1d4ed8','7,0':'#dc2626','0,7':'#15803d','7,14':'#ca8a04'};
       for(let r=0;r<15;r++)for(let c=0;c<15;c++){
         const d=document.createElement('div'); d.className='cell c-white';
         if((r===13&&c===6)||(c===7&&r>=9&&r<=13))d.className='cell c-blue';
@@ -661,7 +836,10 @@
         const key=`${r},${c}`;
         if(starCoords.has(key)){
           const isStart=coloredStarts.has(key);
-          d.innerHTML=`<svg viewBox="0 0 24 24" width="74%" height="74%" style="display:block"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="${isStart?'#ffffff':'none'}" stroke="${isStart?'rgba(15,23,42,0.5)':'#1e293b'}" stroke-width="1.9" stroke-linejoin="round"/></svg>`;
+          if(!isStart)d.classList.add('c-star-safe');
+          d.innerHTML=`<svg viewBox="0 0 24 24" width="76%" height="76%" style="display:block"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="${isStart?'rgba(255,255,255,0.92)':'#f59e0b'}" stroke="${isStart?'rgba(15,23,42,0.45)':'#78350f'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+        } else if(entryArrows[key]){
+          d.innerHTML=`<span style="font-size:11px;font-weight:900;color:${arrowColors[key]};opacity:.85;">${entryArrows[key]}</span>`;
         }
         g.appendChild(d);
       }
@@ -678,14 +856,30 @@
       });
     })();
 
+    /* Build House-Colored Glossy Pawns with Soft White Center Dot */
     const pawnEls={};
     (()=>{
       const ly=document.getElementById('pawn-layer');
       COLORS.forEach(col=>{
+        const pal=PAWN_PALETTE[col];
         pawnEls[col]=[];
         for(let i=0;i<4;i++){
           const el=document.createElement('div'); el.className='pawn-unit';
-          el.innerHTML=`<div class="pawn-ring"></div><svg viewBox="0 0 64 76" width="100%" height="100%" style="overflow:visible"><circle cx="32" cy="65" r="14" fill="none" stroke="${HEX[col]}" stroke-width="4"/><path d="M32 4 C16 4 6 16 6 31 C6 47 32 65 32 65 C32 65 58 47 58 31 C58 16 48 4 32 4 Z" fill="#f1f5f9" stroke="#475569" stroke-width="2.5"/><circle cx="32" cy="29" r="13" fill="${HEX[col]}" stroke="#fff" stroke-width="2.5"/></svg>`;
+          const gid=`pgrad-${col}-${i}`;
+          el.innerHTML=`
+            <div class="pawn-ring"></div>
+            <svg viewBox="0 0 64 76" width="100%" height="100%" style="overflow:visible">
+              <defs>
+                <radialGradient id="${gid}" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="${pal.light}"/>
+                  <stop offset="55%" stop-color="${pal.main}"/>
+                  <stop offset="100%" stop-color="${pal.dark}"/>
+                </radialGradient>
+              </defs>
+              <ellipse cx="32" cy="67" rx="14" ry="5.5" fill="${pal.dark}" stroke="${pal.light}" stroke-width="1.5"/>
+              <path d="M32 4 C15 4 5 16 5 31 C5 47 32 65 32 65 C32 65 59 47 59 31 C59 16 49 4 32 4 Z" fill="url(#${gid})" stroke="${pal.dark}" stroke-width="2.5"/>
+              <circle cx="32" cy="29" r="6" fill="rgba(255,255,255,0.82)"/>
+            </svg>`;
           el.onclick=()=>movePawn(col,i);
           ly.appendChild(el); pawnEls[col].push(el);
         }
@@ -739,7 +933,6 @@
         }
       });
 
-      /* Spread multiple tokens cleanly when gathered on any of the 8 Star Safe Zones */
       const clusterOffsets=[[-0.17,-0.13],[0.17,-0.13],[-0.17,0.15],[0.17,0.15]];
       Object.values(cellGroups).forEach(grp=>{
         if(grp.length===1){
@@ -865,7 +1058,7 @@
     }
     let passCfg={blue:'HUMAN',red:'HUMAN',green:'CPU',yellow:'OFF'};
     function openPass(){
-      showModal(`<div class="modal-title">👨‍👩‍👧‍👦 OFFLINE (1–4 PLAYERS)</div>${COLORS.map(c=>`<div class="seat-row"><strong style="color:${HEX[c]};text-transform:uppercase">${c}</strong><button class="icon-btn" onclick="passCfg['${c}']=passCfg['${c}']==='HUMAN'?'CPU':passCfg['${c}']==='CPU'?'OFF':'HUMAN';openPass()">${passCfg[c]}</button></div>`).join('')}<button class="btn-gold" onclick="startPass()">▶️ Start Game</button>`);
+      showModal(`<div class="modal-title">👨‍👩‍👧‍👦 OFFLINE (1–4 PLAYERS)</div>${COLORS.map(c=>`<div class="seat-row"><strong style="color:${PAWN_PALETTE[c].main};text-transform:uppercase">${c}</strong><button class="icon-btn" onclick="passCfg['${c}']=passCfg['${c}']==='HUMAN'?'CPU':passCfg['${c}']==='CPU'?'OFF':'HUMAN';openPass()">${passCfg[c]}</button></div>`).join('')}<button class="btn-gold" onclick="startPass()">▶️ Start Game</button>`);
     }
     function startPass(){
       const act=COLORS.filter(c=>passCfg[c]!=='OFF');
@@ -878,7 +1071,7 @@
       showModal(`<div class="modal-title">🤝 Team Code Room</div><div class="code-box">${code}</div><button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:true,cpu:true,name:'Friend 2'},green:{active:true,cpu:true,name:'Friend 3'},yellow:{active:false,cpu:true,name:'Friend 4'}},'CODE: ${code}')">📋 Copy Code & Start</button><input class="room-input" id="jcode" maxlength="6" placeholder="Enter friend's team code"/><button class="btn-gold" onclick="const v=document.getElementById('jcode').value.trim().toUpperCase();if(v.length<4){toast('Enter a valid code');return;}closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:false,cpu:true,name:'Red'},green:{active:true,cpu:true,name:'Host'},yellow:{active:false,cpu:true,name:'Yellow'}},'CODE: '+v)">🚀 Join Room</button>`);
     }
     function openRules(){
-      showModal(`<div class="modal-title">📜 Ludo Game Rules</div><p style="font-size:13px;line-height:1.6">• Roll a 6 to move a token out of your yard and get a bonus roll.<br>• All 8 Star tiles on the board are 100% Safe Zones—tokens gathered on any Star cannot be captured.<br>• Capture an opponent's token on a non-star tile to earn a bonus roll.<br>• Get all 4 tokens to the center Home triangle to win!</p><button class="btn-gold" onclick="closeModal()">Got It</button>`);
+      showModal(`<div class="modal-title">📜 Ludo Game Rules</div><p style="font-size:13px;line-height:1.6">• Roll a 6 to move a token out of your yard and get a bonus roll.<br>• All 8 Star tiles on the board are Safe Zones—tokens gathered on any Star cannot be captured.<br>• Capture an opponent's token on a non-star tile to earn a bonus roll.<br>• Get all 4 tokens to the center Home triangle to win!</p><button class="btn-gold" onclick="closeModal()">Got It</button>`);
     }
     function spinWheel(){const w=[250,500,1000][Math.floor(Math.random()*3)];profile.coins+=w;saveProfile();toast(`🎡 +${w} Coins!`);}
     function toggleVoice(b){b.classList.toggle('active');toast(b.classList.contains('active')?'🎙️ Voice Chat ON!':'🎙️ Voice Chat OFF');}
