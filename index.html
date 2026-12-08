@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b2e6e" />
   <title>Ludo King — Classic Edition</title>
   <style>
-    :root { --blue:#1898e0; --red:#ea1d24; --green:#139c49; --yellow:#facc15; }
+    :root { --blue:#0088ee; --red:#ee1c25; --green:#009933; --yellow:#ffd500; }
     * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-tap-highlight-color:transparent; font-family:system-ui,-apple-system,sans-serif; }
     body { background:radial-gradient(circle at 50% 25%,#164eb5 0%,#092459 65%,#051436 100%); color:#fff; min-height:100dvh; display:flex; justify-content:center; align-items:center; overflow-x:hidden; }
     #app { width:100%; max-width:440px; min-height:100dvh; display:flex; flex-direction:column; justify-content:space-between; padding:8px 12px 10px; }
@@ -60,19 +60,19 @@
     .f1{transform:rotateY(0deg) translateZ(16px)} .f2{transform:rotateY(90deg) translateZ(16px)} .f3{transform:rotateX(90deg) translateZ(16px)}
     .f4{transform:rotateX(-90deg) translateZ(16px)} .f5{transform:rotateY(-90deg) translateZ(16px)} .f6{transform:rotateY(180deg) translateZ(16px)}
 
-    /* FLAT 2D CLASSIC LUDO BOARD (Exact Match to Reference Picture) */
+    /* FLAT 2D CLASSIC LUDO BOARD (Exact Match to Uploaded Reference Image) */
     .board-wrap {
       position:relative;
       width:100%;
       aspect-ratio:1/1;
       background:#ffffff;
-      border:1.5px solid #334155;
+      border:1.5px solid #1e293b;
       border-radius:0;
       overflow:hidden;
     }
     #board-grid { width:100%; height:100%; display:grid; grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr); }
     .cell {
-      border:0.5px solid rgba(30,41,59,.35);
+      border:0.5px solid rgba(30,41,59,.45);
       display:grid;
       place-items:center;
       color:#1e293b;
@@ -80,24 +80,23 @@
       position:relative;
     }
     .c-white { background:#ffffff; }
-    .c-red { background:#ea1d24; }
-    .c-green { background:#139c49; }
-    .c-yellow { background:#facc15; }
-    .c-blue { background:#1898e0; }
+    .c-red { background:#ee1c25; }
+    .c-green { background:#009933; }
+    .c-yellow { background:#ffd500; }
+    .c-blue { background:#0088ee; }
 
-    /* Flat 2D Corner Yards (1-cell thick frame + sharp white inner square + flat dots) */
-    .yard-box { position:absolute; width:40%; height:40%; padding:16.6667%; pointer-events:none; border:0.5px solid rgba(30,41,59,.35); }
-    .yard-red { left:0; top:0; background:#ea1d24; }
-    .yard-green { right:0; top:0; background:#139c49; }
-    .yard-yellow { right:0; bottom:0; background:#facc15; }
-    .yard-blue { left:0; bottom:0; background:#1898e0; }
+    /* 4 Corner Yards: 1-cell (6.6667% of board) colored border + Rounded White Box + 4 Solid Colored Dots */
+    .yard-box { position:absolute; width:40%; height:40%; padding:6.6667%; pointer-events:none; border:0.5px solid rgba(30,41,59,.45); }
+    .yard-green { left:0; top:0; background:#009933; }
+    .yard-yellow { right:0; top:0; background:#ffd500; }
+    .yard-blue { right:0; bottom:0; background:#0088ee; }
+    .yard-red { left:0; bottom:0; background:#ee1c25; }
 
     .yard-inner {
       width:100%;
       height:100%;
       background:#ffffff;
-      border-radius:0;
-      border:0.5px solid rgba(30,41,59,.25);
+      border-radius:18px;
       display:grid;
       grid-template-columns:1fr 1fr;
       grid-template-rows:1fr 1fr;
@@ -106,24 +105,24 @@
       position:relative;
     }
     .yard-slot {
-      width:58%;
-      height:58%;
+      width:68%;
+      height:68%;
       border-radius:50%;
     }
-    .slot-red { background:#ea1d24; }
-    .slot-green { background:#139c49; }
-    .slot-yellow { background:#facc15; }
-    .slot-blue { background:#1898e0; }
+    .slot-green { background:#009933; }
+    .slot-yellow { background:#ffd500; }
+    .slot-blue { background:#0088ee; }
+    .slot-red { background:#ee1c25; }
 
-    /* Flat 2D Center Home Triangles */
+    /* Center Home Triangles matching Top=Yellow, Right=Blue, Bottom=Red, Left=Green */
     .center-home {
       position:absolute;
       left:40%;
       top:40%;
       width:20%;
       height:20%;
-      background:conic-gradient(from -45deg,#139c49 0deg 90deg,#facc15 90deg 180deg,#1898e0 180deg 270deg,#ea1d24 270deg 360deg);
-      border:0.5px solid rgba(30,41,59,.45);
+      background:conic-gradient(from -45deg,#ffd500 0deg 90deg,#0088ee 90deg 180deg,#ee1c25 180deg 270deg,#009933 270deg 360deg);
+      border:0.5px solid rgba(30,41,59,.55);
       pointer-events:none;
     }
     .center-home::before {
@@ -131,8 +130,8 @@
       position:absolute;
       inset:0;
       background:
-        linear-gradient(45deg, transparent 49.2%, rgba(30,41,59,.45) 49.6%, rgba(30,41,59,.45) 50.4%, transparent 50.8%),
-        linear-gradient(-45deg, transparent 49.2%, rgba(30,41,59,.45) 49.6%, rgba(30,41,59,.45) 50.4%, transparent 50.8%);
+        linear-gradient(45deg, transparent 49.1%, rgba(30,41,59,.55) 49.5%, rgba(30,41,59,.55) 50.5%, transparent 50.9%),
+        linear-gradient(-45deg, transparent 49.1%, rgba(30,41,59,.55) 49.5%, rgba(30,41,59,.55) 50.5%, transparent 50.9%);
     }
 
     #pawn-layer { position:absolute; inset:0; pointer-events:none; z-index:10; }
@@ -297,32 +296,32 @@
         <button class="icon-btn" id="game-sound-btn" onclick="toggleSound()">🔊</button>
       </div>
       <div class="pods-row">
-        <div class="player-pod" id="pod-red">
-          <div><div class="pod-name" style="color:#fca5a5" id="name-red">Red</div><div class="pod-status" id="status-red">...</div></div>
-          <div class="dice-pocket" id="pocket-red" onclick="rollDice('red')"></div>
-        </div>
         <div class="player-pod" id="pod-green">
           <div><div class="pod-name" style="color:#86efac" id="name-green">Green</div><div class="pod-status" id="status-green">...</div></div>
           <div class="dice-pocket" id="pocket-green" onclick="rollDice('green')"></div>
         </div>
+        <div class="player-pod" id="pod-yellow">
+          <div><div class="pod-name" style="color:#fde047" id="name-yellow">Yellow</div><div class="pod-status" id="status-yellow">...</div></div>
+          <div class="dice-pocket" id="pocket-yellow" onclick="rollDice('yellow')"></div>
+        </div>
       </div>
       <div class="board-wrap">
         <div id="board-grid"></div>
-        <div class="yard-box yard-red"><div class="yard-inner"><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div></div></div>
         <div class="yard-box yard-green"><div class="yard-inner"><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div></div></div>
         <div class="yard-box yard-yellow"><div class="yard-inner"><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div></div></div>
         <div class="yard-box yard-blue"><div class="yard-inner"><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div></div></div>
+        <div class="yard-box yard-red"><div class="yard-inner"><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div></div></div>
         <div class="center-home"></div>
         <div id="pawn-layer"></div>
       </div>
       <div class="pods-row">
-        <div class="player-pod" id="pod-blue">
-          <div><div class="pod-name" style="color:#93c5fd" id="name-blue">MoonRio</div><div class="pod-status" id="status-blue">Roll Dice!</div></div>
-          <div class="dice-pocket" id="pocket-blue" onclick="rollDice('blue')"></div>
+        <div class="player-pod" id="pod-red">
+          <div><div class="pod-name" style="color:#fca5a5" id="name-red">MoonRio</div><div class="pod-status" id="status-red">Roll Dice!</div></div>
+          <div class="dice-pocket" id="pocket-red" onclick="rollDice('red')"></div>
         </div>
-        <div class="player-pod" id="pod-yellow">
-          <div><div class="pod-name" style="color:#fde047" id="name-yellow">Yellow</div><div class="pod-status" id="status-yellow">...</div></div>
-          <div class="dice-pocket" id="pocket-yellow" onclick="rollDice('yellow')"></div>
+        <div class="player-pod" id="pod-blue">
+          <div><div class="pod-name" style="color:#93c5fd" id="name-blue">Blue</div><div class="pod-status" id="status-blue">...</div></div>
+          <div class="dice-pocket" id="pocket-blue" onclick="rollDice('blue')"></div>
         </div>
       </div>
       <div class="emoji-bar">
@@ -753,20 +752,31 @@
       toast('💎 +100 Diamonds added!');
     }
 
-    /* Core Ludo Engine with Flat 2D Board, 8 Safe Star Zones & Location-Pin Pawns */
-    const COLORS=['blue','red','green','yellow'];
+    /* Core Ludo Engine: Exact Layout of Reference Image (Top-Left=Green, Top-Right=Yellow, Bottom-Right=Blue, Bottom-Left=Red) */
+    const COLORS=['red','green','yellow','blue'];
+    const USER_COLOR='red';
     const PAWN_PALETTE = {
-      blue:   { main: '#1898e0', light: '#7dd3fc', dark: '#0c4a6e' },
-      red:    { main: '#ea1d24', light: '#fca5a5', dark: '#7f1d1d' },
-      green:  { main: '#139c49', light: '#86efac', dark: '#14532d' },
-      yellow: { main: '#facc15', light: '#fef08a', dark: '#854d0e' }
+      blue:   { main: '#0088ee', light: '#7dd3fc', dark: '#0c4a6e' },
+      red:    { main: '#ee1c25', light: '#fca5a5', dark: '#7f1d1d' },
+      green:  { main: '#009933', light: '#86efac', dark: '#14532d' },
+      yellow: { main: '#ffd500', light: '#fef08a', dark: '#854d0e' }
     };
-    const OFFSET={blue:0,red:13,green:26,yellow:39};
+    const OFFSET={red:0,green:13,yellow:26,blue:39};
     const SAFE=new Set([0,8,13,21,26,34,39,47]);
     const TRACK=[[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6]];
-    const HOME={blue:[[13,7],[12,7],[11,7],[10,7],[9,7]],red:[[7,1],[7,2],[7,3],[7,4],[7,5]],green:[[1,7],[2,7],[3,7],[4,7],[5,7]],yellow:[[7,13],[7,12],[7,11],[7,10],[7,9]]};
-    const YARD={red:[[1.75,1.75],[1.75,3.25],[3.25,1.75],[3.25,3.25]],green:[[1.75,10.75],[1.75,12.25],[3.25,10.75],[3.25,12.25]],yellow:[[10.75,10.75],[10.75,12.25],[12.25,10.75],[12.25,12.25]],blue:[[10.75,1.75],[10.75,3.25],[12.25,1.75],[12.25,3.25]]};
-    const GOAL={blue:[7.85,7],red:[7,6.15],green:[6.15,7],yellow:[7,7.85]};
+    const HOME={
+      red:[[13,7],[12,7],[11,7],[10,7],[9,7]],
+      green:[[7,1],[7,2],[7,3],[7,4],[7,5]],
+      yellow:[[1,7],[2,7],[3,7],[4,7],[5,7]],
+      blue:[[7,13],[7,12],[7,11],[7,10],[7,9]]
+    };
+    const YARD={
+      green:[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]],
+      yellow:[[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]],
+      blue:[[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]],
+      red:[[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]]
+    };
+    const GOAL={red:[7.85,7],green:[7,6.15],yellow:[6.15,7],blue:[7,7.85]};
     let soundOn=true, actx=null, state=null, busy=false, deferredPrompt=null;
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
 
@@ -785,25 +795,25 @@
     function showModal(h){document.getElementById('modal-content').innerHTML=h;document.getElementById('modal-backdrop').classList.remove('hidden');}
     function closeModal(){document.getElementById('modal-backdrop').classList.add('hidden');}
 
-    /* Build Flat 2D 15x15 Board matching Reference Picture (8 Safe Stars & 4 Entry Arrows) */
+    /* Build Flat 2D 15x15 Board matching Reference Picture */
     (()=>{
       const g=document.getElementById('board-grid');
       const starCoords=new Set([...SAFE].map(i=>TRACK[i].join(',')));
       const coloredStarts=new Set(['13,6','6,1','1,8','8,13']);
-      const entryArrows={'14,7':'↑','7,0':'→','0,7':'↓','7,14':'←'};
-      const arrowColors={'14,7':'#1898e0','7,0':'#ea1d24','0,7':'#139c49','7,14':'#eab308'};
+      const entryArrows={'14,7':'^','7,0':'>','0,7':'v','7,14':'<'};
+      const arrowColors={'14,7':'#ee1c25','7,0':'#009933','0,7':'#eab308','7,14':'#0088ee'};
       for(let r=0;r<15;r++)for(let c=0;c<15;c++){
         const d=document.createElement('div'); d.className='cell c-white';
-        if((r===13&&c===6)||(c===7&&r>=9&&r<=13))d.className='cell c-blue';
-        else if((r===6&&c===1)||(r===7&&c>=1&&c<=5))d.className='cell c-red';
-        else if((r===1&&c===8)||(c===7&&r>=1&&r<=5))d.className='cell c-green';
-        else if((r===8&&c===13)||(r===7&&c>=9&&c<=13))d.className='cell c-yellow';
+        if((r===13&&c===6)||(c===7&&r>=9&&r<=13))d.className='cell c-red';
+        else if((r===6&&c===1)||(r===7&&c>=1&&c<=5))d.className='cell c-green';
+        else if((r===1&&c===8)||(c===7&&r>=1&&r<=5))d.className='cell c-yellow';
+        else if((r===8&&c===13)||(r===7&&c>=9&&c<=13))d.className='cell c-blue';
         const key=`${r},${c}`;
         if(starCoords.has(key)){
           const isStart=coloredStarts.has(key);
-          d.innerHTML=`<svg viewBox="0 0 24 24" width="74%" height="74%" style="display:block"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="none" stroke="${isStart?'#ffffff':'#475569'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+          d.innerHTML=`<svg viewBox="0 0 24 24" width="76%" height="76%" style="display:block"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="none" stroke="${isStart?'#ffffff':'#334155'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
         } else if(entryArrows[key]){
-          d.innerHTML=`<span style="font-size:12px;font-weight:700;color:${arrowColors[key]};">${entryArrows[key]}</span>`;
+          d.innerHTML=`<span style="font-size:13px;font-weight:900;color:${arrowColors[key]};">${entryArrows[key]}</span>`;
         }
         g.appendChild(d);
       }
@@ -973,7 +983,7 @@
           let bonus=state.dice===6;
           if(tgt===56){
             bonus=true;toast('🎉 Token reached Home!');
-            if(col==='blue'){profile.captured++;profile.rating+=15;addXp(20);saveProfile();}
+            if(col===USER_COLOR){profile.captured++;profile.rating+=15;addXp(20);saveProfile();}
           }
           if(tgt>=0&&tgt<=50){
             const g=(OFFSET[col]+tgt)%52;
@@ -982,14 +992,14 @@
             } else {
               state.active.forEach(op=>{if(op!==col)state.pawns[op].forEach((os,oi)=>{if(os>=0&&os<=50&&(OFFSET[op]+os)%52===g){
                 state.pawns[op][oi]=-1;bonus=true;toast('💥 Token captured!');
-                if(col==='blue'){profile.killed++;profile.rating+=25;addXp(25);saveProfile();}
+                if(col===USER_COLOR){profile.killed++;profile.rating+=25;addXp(25);saveProfile();}
               }});});
             }
           }
           if(state.pawns[col].every(s=>s===56)){
             state.phase='OVER';try{localStorage.removeItem('ludo_save');}catch{}busy=false;
             profile.played++;
-            if(col==='blue'){
+            if(col===USER_COLOR){
               profile.won++;profile.streak++;profile.coins+=500;profile.rating+=100;addXp(50);
             } else {
               profile.lost++;profile.streak=0;profile.rating=Math.max(0,profile.rating-10);addXp(10);
@@ -1023,23 +1033,23 @@
     checkSave(); syncProfileUI();
 
     function resumeGame(){try{const s=localStorage.getItem('ludo_save');if(s){state=JSON.parse(s);document.getElementById('room-label').textContent=state.label;document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();}}catch{}}
-    function startOnline(){begin({blue:{active:true,cpu:false,name:profile.name},red:{active:false,cpu:true,name:'Red'},green:{active:true,cpu:true,name:'Riya (Online)'},yellow:{active:false,cpu:true,name:'Yellow'}},'ONLINE 1v1');}
+    function startOnline(){begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Riya (Online)'},blue:{active:false,cpu:true,name:'Blue'}},'ONLINE 1v1');}
     function openCpu(){
-      showModal(`<div class="modal-title">🤖 COMPUTER MATCH</div><button class="btn-gold" onclick="closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:false,cpu:true,name:'Red'},green:{active:true,cpu:true,name:'Computer'},yellow:{active:false,cpu:true,name:'Yellow'}},'VS COMPUTER')">1 vs 1 (${profile.name} vs CPU)</button><button class="btn-gold" onclick="closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:true,cpu:true,name:'CPU Red'},green:{active:true,cpu:true,name:'CPU Green'},yellow:{active:true,cpu:true,name:'CPU Yellow'}},'4P VS CPU')">1 vs 3 (4 Players)</button>`);
+      showModal(`<div class="modal-title">🤖 COMPUTER MATCH</div><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Computer'},blue:{active:false,cpu:true,name:'Blue'}},'VS COMPUTER')">1 vs 1 (${profile.name} vs CPU)</button><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:true,cpu:true,name:'CPU Green'},yellow:{active:true,cpu:true,name:'CPU Yellow'},blue:{active:true,cpu:true,name:'CPU Blue'}},'4P VS CPU')">1 vs 3 (4 Players)</button>`);
     }
-    let passCfg={blue:'HUMAN',red:'HUMAN',green:'CPU',yellow:'OFF'};
+    let passCfg={red:'HUMAN',green:'HUMAN',yellow:'CPU',blue:'OFF'};
     function openPass(){
       showModal(`<div class="modal-title">👨‍👩‍👧‍👦 OFFLINE (1–4 PLAYERS)</div>${COLORS.map(c=>`<div class="seat-row"><strong style="color:${PAWN_PALETTE[c].main};text-transform:uppercase">${c}</strong><button class="icon-btn" onclick="passCfg['${c}']=passCfg['${c}']==='HUMAN'?'CPU':passCfg['${c}']==='CPU'?'OFF':'HUMAN';openPass()">${passCfg[c]}</button></div>`).join('')}<button class="btn-gold" onclick="startPass()">▶️ Start Game</button>`);
     }
     function startPass(){
       const act=COLORS.filter(c=>passCfg[c]!=='OFF');
       if(act.length<2){toast('Keep at least 2 seats active!');return;}
-      const seats={};COLORS.forEach(c=>seats[c]={active:passCfg[c]!=='OFF',cpu:passCfg[c]==='CPU',name:c==='blue'?profile.name:c.toUpperCase()});
+      const seats={};COLORS.forEach(c=>seats[c]={active:passCfg[c]!=='OFF',cpu:passCfg[c]==='CPU',name:c===USER_COLOR?profile.name:c.toUpperCase()});
       closeModal();begin(seats,`OFFLINE ${act.length}P`);
     }
     function openFriends(){
       const code=Math.random().toString(36).substring(2,8).toUpperCase();
-      showModal(`<div class="modal-title">🤝 Team Code Room</div><div class="code-box">${code}</div><button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:true,cpu:true,name:'Friend 2'},green:{active:true,cpu:true,name:'Friend 3'},yellow:{active:false,cpu:true,name:'Friend 4'}},'CODE: ${code}')">📋 Copy Code & Start</button><input class="room-input" id="jcode" maxlength="6" placeholder="Enter friend's team code"/><button class="btn-gold" onclick="const v=document.getElementById('jcode').value.trim().toUpperCase();if(v.length<4){toast('Enter a valid code');return;}closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:false,cpu:true,name:'Red'},green:{active:true,cpu:true,name:'Host'},yellow:{active:false,cpu:true,name:'Yellow'}},'CODE: '+v)">🚀 Join Room</button>`);
+      showModal(`<div class="modal-title">🤝 Team Code Room</div><div class="code-box">${code}</div><button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:true,cpu:true,name:'Friend 2'},yellow:{active:true,cpu:true,name:'Friend 3'},blue:{active:false,cpu:true,name:'Friend 4'}},'CODE: ${code}')">📋 Copy Code & Start</button><input class="room-input" id="jcode" maxlength="6" placeholder="Enter friend's team code"/><button class="btn-gold" onclick="const v=document.getElementById('jcode').value.trim().toUpperCase();if(v.length<4){toast('Enter a valid code');return;}closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Host'},blue:{active:false,cpu:true,name:'Blue'}},'CODE: '+v)">🚀 Join Room</button>`);
     }
     function openRules(){
       showModal(`<div class="modal-title">📜 Ludo Game Rules</div><p style="font-size:13px;line-height:1.6">• Roll a 6 to move a token out of your yard and get a bonus roll.<br>• All 8 Star tiles on the board are Safe Zones—tokens gathered on any Star cannot be captured.<br>• Capture an opponent's token on a non-star tile to earn a bonus roll.<br>• Get all 4 tokens to the center Home triangle to win!</p><button class="btn-gold" onclick="closeModal()">Got It</button>`);
