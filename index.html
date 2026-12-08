@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b2e6e" />
-  <title>Ludo King — MoonRio Edition</title>
+  <title>Ludo King — Royal Edition</title>
   <style>
     :root { --blue:#1d8cf8; --red:#ef233c; --green:#16a34a; --yellow:#facc15; }
     * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-tap-highlight-color:transparent; font-family:system-ui,-apple-system,sans-serif; }
@@ -13,9 +13,9 @@
     .hidden { display:none !important; }
     #home-screen { display:flex; flex-direction:column; justify-content:space-between; flex:1; }
     .top-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; }
-    .profile-pill { display:flex; align-items:center; gap:7px; background:rgba(5,20,56,.88); border:1.5px solid #ffd166; border-radius:999px; padding:3px 11px 3px 4px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+    .profile-pill { display:flex; align-items:center; gap:7px; background:rgba(5,20,56,.9); border:1.5px solid #ffd166; border-radius:999px; padding:3px 11px 3px 4px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.35); }
     .profile-pill:active { transform:scale(.97); }
-    .avatar-circle { width:32px; height:32px; border-radius:50%; background:#5b21b6; border:2px solid #ffd166; overflow:hidden; display:grid; place-items:center; }
+    .avatar-circle { width:34px; height:34px; border-radius:50%; background:#5b21b6; border:2px solid #ffd166; overflow:hidden; display:grid; place-items:center; flex-shrink:0; }
     .currency-group { display:flex; align-items:center; gap:5px; }
     .currency-pill { background:rgba(5,20,56,.85); border:1.5px solid rgba(255,215,0,.5); border-radius:999px; padding:4px 8px; font-size:12px; font-weight:700; }
     .icon-btn { background:linear-gradient(180deg,#1e56b8,#0f3278); border:1.5px solid #ffd166; color:#fff; border-radius:10px; padding:5px 8px; font-size:12px; font-weight:800; cursor:pointer; }
@@ -75,18 +75,18 @@
     .emoji-bar { display:flex; justify-content:center; gap:8px; }
     .emoji-btn { background:rgba(6,24,64,.88); border:1.5px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
 
-    /* STATISTICS / PLAYER PROFILE OVERLAY (Exact Replica of Screenshot) */
-    #profile-overlay { position:fixed; inset:0; background:rgba(3,10,28,.88); z-index:200; display:flex; justify-content:center; align-items:center; padding:8px; overflow-y:auto; }
-    .stats-shell { width:100%; max-width:390px; position:relative; padding-top:16px; }
+    /* STATISTICS & FULL ACCOUNT PROFILE OVERLAY */
+    #profile-overlay { position:fixed; inset:0; background:rgba(3,10,28,.9); z-index:200; display:flex; justify-content:center; align-items:flex-start; padding:10px 8px; overflow-y:auto; }
+    .stats-shell { width:100%; max-width:395px; position:relative; padding-top:14px; margin:auto; }
     .stats-ribbon { position:relative; margin:0 auto -14px; width:68%; background:linear-gradient(180deg,#ef4444,#b91c1c); border:2.5px solid #facc15; border-radius:8px; text-align:center; padding:4px 10px; font-size:17px; font-weight:900; letter-spacing:1.5px; color:#fde047; text-shadow:0 2px 3px rgba(0,0,0,.7); box-shadow:0 4px 10px rgba(0,0,0,.5); z-index:5; }
     .stats-board { background:linear-gradient(180deg,#1249a8 0%,#08286b 45%,#051947 100%); border:3px solid #facc15; border-radius:22px; padding:18px 10px 12px; box-shadow:0 12px 30px rgba(0,0,0,.75); }
     .id-strip { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; }
-    .mini-sq-btn { width:28px; height:28px; border-radius:7px; border:1.5px solid #fff; display:grid; place-items:center; font-size:14px; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,.4); }
+    .mini-sq-btn { width:28px; height:28px; border-radius:7px; border:1.5px solid #fff; display:grid; place-items:center; font-size:14px; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,.4); flex-shrink:0; }
     .mini-sq-btn.globe { background:linear-gradient(180deg,#38bdf8,#0284c7); }
     .mini-sq-btn.copy { background:linear-gradient(180deg,#fb923c,#ea580c); }
-    .uid-text { font-size:11.5px; font-weight:800; color:#e0f2fe; letter-spacing:.3px; text-shadow:0 1px 2px #000; }
+    .uid-text { font-size:11px; font-weight:800; color:#e0f2fe; letter-spacing:.2px; text-shadow:0 1px 2px #000; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-    /* Zig-zag light blue/white Profile Banner */
+    /* Zig-zag Light Blue/White Profile Card */
     .profile-banner-card {
       background:
         linear-gradient(135deg, #dbeafe 25%, transparent 25%) -10px 0,
@@ -103,38 +103,41 @@
       box-shadow:inset 0 0 0 2px #fff, 0 4px 10px rgba(0,0,0,.35);
       margin-bottom:6px;
     }
-    .hero-avatar-frame { width:72px; height:76px; flex-shrink:0; background:linear-gradient(180deg,#7c3aed,#4c1d95); border:3px solid #fff; border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,.45); overflow:hidden; display:grid; place-items:center; }
+    .hero-avatar-frame { width:74px; height:80px; flex-shrink:0; background:linear-gradient(180deg,#7c3aed,#4c1d95); border:3px solid #fff; border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,.45); overflow:hidden; display:grid; place-items:center; cursor:pointer; }
     .banner-right { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
     .banner-top-blue { background:linear-gradient(180deg,#2563eb,#1d4ed8); border-radius:9px; padding:5px 8px; border:1.5px solid #93c5fd; }
-    .player-name-row { display:flex; align-items:center; gap:5px; font-size:15px; font-weight:900; color:#fff; }
+    .player-name-row { display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:14.5px; font-weight:900; color:#fff; }
+    .name-edit-mini { background:rgba(255,255,255,.2); border:1px solid #fff; border-radius:5px; padding:1px 5px; font-size:10px; color:#fff; cursor:pointer; }
+    .auth-tag { display:inline-block; font-size:9.5px; font-weight:800; background:rgba(4,16,44,.65); color:#93c5fd; border-radius:999px; padding:1px 7px; margin-top:2px; }
     .player-bal-row { display:flex; align-items:center; justify-content:space-between; margin-top:3px; font-size:12px; font-weight:800; color:#fde047; }
     .status-input-row { display:flex; align-items:center; background:#fff; border:1.5px solid #93c5fd; border-radius:8px; padding:3px 4px 3px 8px; gap:4px; }
     .status-text { flex:1; font-size:11.5px; color:#64748b; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
     .status-edit-btn { width:24px; height:22px; background:linear-gradient(180deg,#3b82f6,#1d4ed8); border:none; border-radius:5px; color:#fff; font-size:12px; cursor:pointer; display:grid; place-items:center; }
 
-    /* Level & XP Bar */
-    .level-label-row { text-align:right; font-size:11px; font-weight:800; color:#e2e8f0; margin-bottom:2px; padding-right:4px; }
-    .xp-bar-wrap { position:relative; height:20px; background:#041230; border:2px solid #3b82f6; border-radius:999px; display:flex; align-items:center; justify-content:center; margin-bottom:8px; padding-left:18px; }
+    /* Level & XP Points Bar */
+    .level-label-row { display:flex; justify-content:space-between; font-size:11px; font-weight:800; color:#e2e8f0; margin-bottom:2px; padding:0 4px; }
+    .xp-bar-wrap { position:relative; height:20px; background:#041230; border:2px solid #3b82f6; border-radius:999px; display:flex; align-items:center; justify-content:center; margin-bottom:7px; padding-left:18px; }
     .xp-star { position:absolute; left:-4px; font-size:22px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-    .xp-fill { position:absolute; left:0; top:0; bottom:0; width:4%; background:linear-gradient(90deg,#facc15,#f59e0b); border-radius:999px; }
+    .xp-fill { position:absolute; left:0; top:0; bottom:0; width:4%; background:linear-gradient(90deg,#facc15,#f59e0b); border-radius:999px; transition:width .3s ease; }
     .xp-text { position:relative; z-index:2; font-size:11.5px; font-weight:900; color:#fff; }
 
-    /* 7 Stats Rows */
-    .stats-list { display:flex; flex-direction:column; gap:4.5px; margin-bottom:8px; }
-    .stat-row { background:linear-gradient(180deg,#0c327a,#071e4d); border:1.5px solid #2563eb; border-radius:999px; padding:4px 12px 4px 8px; display:flex; align-items:center; justify-content:space-between; }
-    .stat-left { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:800; color:#f8fafc; letter-spacing:.3px; }
-    .stat-ico { width:20px; text-align:center; font-size:14px; }
-    .stat-val { font-size:12.5px; font-weight:900; color:#fff; }
+    /* 8 Stats Rows (Total Games, Won, Lost, Streak, Captured, Killed, Points/Rating, Tournaments) */
+    .stats-list { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
+    .stat-row { background:linear-gradient(180deg,#0c327a,#071e4d); border:1.5px solid #2563eb; border-radius:999px; padding:3.5px 12px 3.5px 8px; display:flex; align-items:center; justify-content:space-between; }
+    .stat-left { display:flex; align-items:center; gap:7px; font-size:10.8px; font-weight:800; color:#f8fafc; letter-spacing:.2px; }
+    .stat-ico { width:19px; text-align:center; font-size:13.5px; }
+    .stat-val { font-size:12.5px; font-weight:900; color:#fde047; }
 
-    /* Save / Social Login Box */
-    .social-panel { background:rgba(4,16,44,.65); border:1.5px solid #1d4ed8; border-radius:14px; padding:8px; margin-bottom:8px; }
-    .cloud-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:7px; }
-    .cloud-btn { background:rgba(15,45,105,.7); border:1px solid #3b82f6; border-radius:9px; padding:4px 5px; display:flex; align-items:center; justify-content:center; gap:4px; color:#fff; font-size:10.5px; font-weight:800; cursor:pointer; }
-    .fb-btn { width:100%; background:#1877f2; border:none; border-radius:8px; padding:7px; color:#fff; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; margin-bottom:6px; box-shadow:0 3px 6px rgba(0,0,0,.35); }
-    .gp-row { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-    .white-auth-btn { background:#fff; border:none; border-radius:8px; padding:6px; color:#334155; font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,.3); }
+    /* Account Login Panel (Facebook, Email ID, Guest) */
+    .social-panel { background:rgba(4,16,44,.72); border:1.5px solid #1d4ed8; border-radius:14px; padding:8px; margin-bottom:8px; }
+    .cloud-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:7px; }
+    .cloud-btn { background:rgba(15,45,105,.75); border:1px solid #3b82f6; border-radius:9px; padding:4px 4px; display:flex; align-items:center; justify-content:center; gap:3px; color:#fff; font-size:10px; font-weight:800; cursor:pointer; }
+    .fb-btn { width:100%; background:#1877f2; border:none; border-radius:8px; padding:7px; color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; margin-bottom:6px; box-shadow:0 3px 6px rgba(0,0,0,.35); }
+    .gp-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .white-auth-btn { background:#fff; border:none; border-radius:8px; padding:6.5px 4px; color:#1e293b; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,.3); }
+    .guest-auth-btn { background:linear-gradient(180deg,#334155,#1e293b); border:1.5px solid #94a3b8; border-radius:8px; padding:6px 4px; color:#f8fafc; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; }
 
-    .edit-profile-btn { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto; width:56%; background:linear-gradient(180deg,#1e40af,#0f256e); border:2.5px solid #f59e0b; border-radius:999px; padding:6px 12px; color:#fff; font-size:13.5px; font-weight:900; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.45); }
+    .edit-profile-btn { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto; width:62%; background:linear-gradient(180deg,#1e40af,#0f256e); border:2.5px solid #f59e0b; border-radius:999px; padding:6px 12px; color:#fff; font-size:13.5px; font-weight:900; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.45); }
     .back-sq-btn { margin-top:8px; width:38px; height:36px; background:linear-gradient(180deg,#fde047,#eab308); border:2.5px solid #fff; border-radius:10px; color:#1e3a8a; font-size:19px; font-weight:900; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,.5); }
 
     /* Ad Banner Slot */
@@ -142,13 +145,14 @@
     .ad-placeholder { font-size:11px; color:#fde047; opacity:.85; font-weight:700; }
 
     .toast-bubble { position:fixed; top:64px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.96); border:1.5px solid #ffd166; color:#fff; padding:7px 16px; border-radius:999px; font-size:12px; font-weight:700; z-index:999; }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,26,.82); display:grid; place-items:center; padding:16px; z-index:300; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,26,.85); display:grid; place-items:center; padding:16px; z-index:300; }
     .modal-card { width:100%; max-width:360px; background:linear-gradient(180deg,#13429c,#092154); border:2.5px solid #ffd166; border-radius:20px; padding:18px; color:#fff; }
-    .modal-title { font-size:18px; font-weight:900; text-align:center; color:#ffe66d; margin-bottom:12px; }
+    .modal-title { font-size:18px; font-weight:900; text-align:center; color:#ffe66d; margin-bottom:10px; }
     .seat-row { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.3); border-radius:10px; padding:7px 10px; margin-bottom:7px; }
     .btn-gold { width:100%; background:linear-gradient(180deg,#ffe66d,#f59e0b); border:2px solid #fff; border-radius:12px; padding:10px; font-size:14px; font-weight:900; color:#3b1700; cursor:pointer; margin-top:8px; }
     .code-box { background:rgba(0,0,0,.4); border:2px dashed #ffe66d; border-radius:12px; padding:10px; text-align:center; font-size:20px; font-weight:900; letter-spacing:2px; color:#ffe66d; margin:8px 0; }
-    input.room-input { width:100%; padding:9px 12px; border-radius:10px; border:2px solid #ffd166; font-size:14px; font-weight:700; text-align:center; margin-top:6px; }
+    input.room-input { width:100%; padding:9px 12px; border-radius:10px; border:2px solid #ffd166; font-size:14px; font-weight:700; text-align:center; margin-top:6px; color:#0f172a; }
+    .field-lbl { font-size:12px; font-weight:700; color:#fde047; margin-top:8px; display:block; }
   </style>
 </head>
 <body>
@@ -160,7 +164,7 @@
           <div class="avatar-circle" id="home-avatar"></div>
           <div>
             <div style="font-size:12px;font-weight:900;" id="home-player-name">MoonRio</div>
-            <div style="font-size:10px;color:#fde047;font-weight:700;">⭐ <span id="home-level">Level 1</span></div>
+            <div style="font-size:10px;color:#fde047;font-weight:700;">⭐ <span id="home-level">Level 1</span> • <span id="home-acc-type">Guest</span></div>
           </div>
         </div>
         <div class="currency-group">
@@ -214,7 +218,7 @@
       <div class="bottom-dock">
         <button class="dock-btn" onclick="spinWheel()">🎡 <span>ফ্রি স্পিন</span></button>
         <button class="dock-btn" onclick="toggleVoice(this)">🎙️ <span>ভয়েস আড্ডা</span></button>
-        <button class="dock-btn" onclick="openProfile()">📊 <span>প্রোফাইল ও স্ট্যাটাস</span></button>
+        <button class="dock-btn" onclick="openProfile()">👤 <span>প্রোফাইল ও লগইন</span></button>
       </div>
     </div>
 
@@ -255,11 +259,11 @@
         </div>
       </div>
       <div class="emoji-bar">
-        <button class="emoji-btn" onclick="toast('MoonRio: 👍')">👍</button>
-        <button class="emoji-btn" onclick="toast('MoonRio: 😂')">😂</button>
-        <button class="emoji-btn" onclick="toast('MoonRio: 🔥')">🔥</button>
-        <button class="emoji-btn" onclick="toast('MoonRio: 😱')">😱</button>
-        <button class="emoji-btn" onclick="toast('MoonRio: ছক্কা! 🎲')">🎲</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': 👍')">👍</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': 😂')">😂</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': 🔥')">🔥</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': 😱')">😱</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': ছক্কা! 🎲')">🎲</button>
       </div>
     </div>
 
@@ -270,7 +274,7 @@
     <!-- ========== অ্যাড কোড বসানোর জায়গা শেষ (END AD CODE) ========== -->
   </div>
 
-  <!-- EXACT PLAYER PROFILE & STATISTICS OVERLAY -->
+  <!-- FULL PLAYER PROFILE, STATISTICS & MULTI-ACCOUNT LOGIN MODAL -->
   <div id="profile-overlay" class="hidden" onclick="if(event.target===this)closeProfile()">
     <div class="stats-shell">
       <div class="stats-ribbon">STATISTICS</div>
@@ -282,10 +286,14 @@
         </div>
 
         <div class="profile-banner-card">
-          <div class="hero-avatar-frame" id="prof-avatar-box"></div>
+          <div class="hero-avatar-frame" id="prof-avatar-box" onclick="openEditProfile()"></div>
           <div class="banner-right">
             <div class="banner-top-blue">
-              <div class="player-name-row">👤 <span id="prof-name">MoonRio</span></div>
+              <div class="player-name-row">
+                <span>👤 <span id="prof-name">MoonRio</span></span>
+                <button class="name-edit-mini" onclick="openEditProfile()">✏️ নাম বদলান</button>
+              </div>
+              <div class="auth-tag" id="prof-auth-badge">👤 Guest Account</div>
               <div class="player-bal-row">
                 <span>🪙 <span id="prof-coins">2,550</span></span>
                 <span>💎 <span id="prof-diamonds">50</span></span>
@@ -298,7 +306,10 @@
           </div>
         </div>
 
-        <div class="level-label-row">Level <span id="prof-level">1</span></div>
+        <div class="level-label-row">
+          <span>Points: <strong style="color:#fde047" id="prof-points-top">0</strong></span>
+          <span>Level <span id="prof-level">1</span></span>
+        </div>
         <div class="xp-bar-wrap">
           <div class="xp-star">⭐</div>
           <div class="xp-fill" id="prof-xp-fill"></div>
@@ -306,36 +317,37 @@
         </div>
 
         <div class="stats-list">
-          <div class="stat-row"><div class="stat-left"><span class="stat-ico">👍</span><span>GAMES WON</span></div><div class="stat-val" id="st-won">0</div></div>
-          <div class="stat-row"><div class="stat-left"><span class="stat-ico">👎</span><span>GAMES LOST</span></div><div class="stat-val" id="st-lost">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">🎲</span><span>GAMES PLAYED (মোট খেলা)</span></div><div class="stat-val" id="st-played">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">👍</span><span>GAMES WON (জয়)</span></div><div class="stat-val" id="st-won">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">👎</span><span>GAMES LOST (লস)</span></div><div class="stat-val" id="st-lost">0</div></div>
           <div class="stat-row"><div class="stat-left"><span class="stat-ico">🏆</span><span>WIN STREAK</span></div><div class="stat-val" id="st-streak">0</div></div>
           <div class="stat-row"><div class="stat-left"><span class="stat-ico">🎯</span><span>TOKENS CAPTURED</span></div><div class="stat-val" id="st-captured">0</div></div>
           <div class="stat-row"><div class="stat-left"><span class="stat-ico">💥</span><span>TOKENS KILLED</span></div><div class="stat-val" id="st-killed">0</div></div>
-          <div class="stat-row"><div class="stat-left"><span class="stat-ico">🏅</span><span>PERFORMANCE RATING</span></div><div class="stat-val" id="st-rating">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">🏅</span><span>PERFORMANCE POINTS</span></div><div class="stat-val" id="st-rating">0</div></div>
           <div class="stat-row"><div class="stat-left"><span class="stat-ico">👑</span><span>TOURNAMENTS WON</span></div><div class="stat-val" id="st-tourney">0</div></div>
         </div>
 
         <div class="social-panel">
           <div class="cloud-row">
             <button class="cloud-btn" onclick="saveCloudData()">☁️ Save Data</button>
-            <button class="cloud-btn" onclick="changeDeviceModal()">📱 Change Device</button>
+            <button class="cloud-btn" onclick="changeDeviceModal()">📱 Transfer ID</button>
             <button class="cloud-btn" onclick="claimDiamonds()">💎 +100</button>
           </div>
-          <button class="fb-btn" id="btn-fb" onclick="toggleAuth('fb')">
+          <button class="fb-btn" onclick="openFacebookLogin()">
             <span style="background:#fff;color:#1877f2;border-radius:4px;padding:0 6px;font-weight:900;">f</span>
             <span id="txt-fb">Login with Facebook</span>
           </button>
           <div class="gp-row">
-            <button class="white-auth-btn" id="btn-gg" onclick="toggleAuth('gg')">
-              <span style="color:#ea4335;font-weight:900;">G</span> <span id="txt-gg">Google</span>
+            <button class="white-auth-btn" onclick="openEmailLogin()">
+              <span style="color:#ea4335;font-weight:900;">✉️</span> <span id="txt-email">Email ID Login</span>
             </button>
-            <button class="white-auth-btn" id="btn-pg" onclick="toggleAuth('pg')">
-              <span style="color:#16a34a;font-weight:900;">🎮</span> <span id="txt-pg">Play Games</span>
+            <button class="guest-auth-btn" onclick="switchToGuest()">
+              <span>👤</span> <span id="txt-guest">Guest Login</span>
             </button>
           </div>
         </div>
 
-        <button class="edit-profile-btn" onclick="openEditProfile()">📝 Edit Profile</button>
+        <button class="edit-profile-btn" onclick="openEditProfile()">📝 Edit Profile / Name</button>
       </div>
       <button class="back-sq-btn" onclick="closeProfile()" title="Back">↩</button>
     </div>
@@ -346,28 +358,7 @@
   </div>
 
   <script>
-    /* Player Profile Data matching Screenshot */
-    const DEFAULT_PROFILE = {
-      uid: '6b1697be2b212816c0651a5a',
-      name: 'MoonRio',
-      coins: 2550,
-      diamonds: 50,
-      status: '',
-      level: 1,
-      xp: 0,
-      avatarIdx: 0,
-      won: 0,
-      lost: 0,
-      streak: 0,
-      captured: 0,
-      killed: 0,
-      rating: 0,
-      tourney: 0,
-      auth: { fb: false, gg: false, pg: false }
-    };
-
     const AVATARS = [
-      /* 0: Default MoonRio Salt & Pepper Hero */
       `<svg viewBox="0 0 100 100" width="100%" height="100%">
         <rect width="100" height="100" fill="#6d28d9"/>
         <path d="M18 100 C20 76 34 70 50 70 C66 70 80 76 82 100 Z" fill="#cbd5e1"/>
@@ -381,21 +372,60 @@
         <path d="M43 53 Q50 51 57 53" stroke="#334155" stroke-width="2.4" fill="none" stroke-linecap="round"/>
         <path d="M45 57 Q50 62 55 57 L52 62 L48 62 Z" fill="#475569"/>
       </svg>`,
-      /* 1: Royal Crown King */
       `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#1d4ed8"/><circle cx="50" cy="48" r="22" fill="#fde68a"/><path d="M28 32 L36 18 L50 28 L64 18 L72 32 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/><circle cx="43" cy="46" r="2.5" fill="#1e293b"/><circle cx="57" cy="46" r="2.5" fill="#1e293b"/><path d="M42 56 Q50 63 58 56" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`,
-      /* 2: Cyber Champion */
-      `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#0f766e"/><circle cx="50" cy="48" r="22" fill="#fed7aa"/><rect x="33" y="39" width="34" height="9" rx="4" fill="#0f172a"/><circle cx="42" cy="43.5" r="2.5" fill="#38bdf8"/><circle cx="58" cy="43.5" r="2.5" fill="#38bdf8"/><path d="M43 56 Q50 61 57 56" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`
+      `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#0f766e"/><circle cx="50" cy="48" r="22" fill="#fed7aa"/><rect x="33" y="39" width="34" height="9" rx="4" fill="#0f172a"/><circle cx="42" cy="43.5" r="2.5" fill="#38bdf8"/><circle cx="58" cy="43.5" r="2.5" fill="#38bdf8"/><path d="M43 56 Q50 61 57 56" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`,
+      `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#be185d"/><circle cx="50" cy="50" r="22" fill="#fbcfe8"/><path d="M28 45 C28 22 72 22 72 45" fill="#831843"/><circle cx="43" cy="48" r="2.5" fill="#1e293b"/><circle cx="57" cy="48" r="2.5" fill="#1e293b"/><path d="M43 58 Q50 64 57 58" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`
     ];
 
-    let profile = (() => {
+    function makeDefaultUser(overrides = {}) {
+      return {
+        key: 'guest',
+        type: 'guest',
+        email: '',
+        uid: '6b1697be2b212816c0651a5a',
+        name: 'MoonRio',
+        coins: 2550,
+        diamonds: 50,
+        status: '',
+        level: 1,
+        xp: 0,
+        avatarIdx: 0,
+        played: 0,
+        won: 0,
+        lost: 0,
+        streak: 0,
+        captured: 0,
+        killed: 0,
+        rating: 0,
+        tourney: 0,
+        ...overrides
+      };
+    }
+
+    function genUidFromStr(str) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0') + 'c0651a5a').slice(0, 24);
+    }
+
+    let accountStore = (() => {
       try {
-        const saved = JSON.parse(localStorage.getItem('ludo_moonrio_profile'));
-        return saved ? { ...DEFAULT_PROFILE, ...saved, auth: { ...DEFAULT_PROFILE.auth, ...(saved.auth || {}) } } : { ...DEFAULT_PROFILE };
-      } catch { return { ...DEFAULT_PROFILE }; }
+        const raw = JSON.parse(localStorage.getItem('ludo_accounts_v2'));
+        if (raw && raw.users && raw.currentKey && raw.users[raw.currentKey]) return raw;
+      } catch {}
+      const def = makeDefaultUser();
+      return { currentKey: 'guest', users: { guest: def } };
     })();
 
+    let profile = accountStore.users[accountStore.currentKey];
+
     function saveProfile() {
-      try { localStorage.setItem('ludo_moonrio_profile', JSON.stringify(profile)); } catch {}
+      accountStore.users[accountStore.currentKey] = profile;
+      try { localStorage.setItem('ludo_accounts_v2', JSON.stringify(accountStore)); } catch {}
       syncProfileUI();
     }
 
@@ -413,6 +443,21 @@
       document.getElementById('prof-coins').textContent = profile.coins.toLocaleString();
       document.getElementById('prof-uid').textContent = profile.uid;
 
+      const typeMap = { guest: 'Guest', facebook: 'Facebook', email: 'Email ID' };
+      document.getElementById('home-acc-type').textContent = typeMap[profile.type] || 'Guest';
+
+      const badge = document.getElementById('prof-auth-badge');
+      if (profile.type === 'facebook') {
+        badge.textContent = `🔵 Facebook: ${profile.email || profile.name}`;
+        badge.style.color = '#93c5fd';
+      } else if (profile.type === 'email') {
+        badge.textContent = `✉️ Email: ${profile.email}`;
+        badge.style.color = '#86efac';
+      } else {
+        badge.textContent = '👤 Guest Account (গেস্ট)';
+        badge.style.color = '#fde047';
+      }
+
       const stEl = document.getElementById('prof-status');
       if (profile.status && profile.status.trim()) {
         stEl.textContent = profile.status;
@@ -423,8 +468,10 @@
       }
 
       document.getElementById('prof-xp').textContent = profile.xp;
+      document.getElementById('prof-points-top').textContent = profile.rating;
       document.getElementById('prof-xp-fill').style.width = `${Math.min(100, Math.max(4, (profile.xp / 180) * 100))}%`;
 
+      document.getElementById('st-played').textContent = profile.played;
       document.getElementById('st-won').textContent = profile.won;
       document.getElementById('st-lost').textContent = profile.lost;
       document.getElementById('st-streak').textContent = profile.streak;
@@ -433,9 +480,9 @@
       document.getElementById('st-rating').textContent = profile.rating;
       document.getElementById('st-tourney').textContent = profile.tourney;
 
-      document.getElementById('txt-fb').textContent = profile.auth.fb ? 'Connected (Facebook)' : 'Login with Facebook';
-      document.getElementById('txt-gg').textContent = profile.auth.gg ? 'Connected' : 'Google';
-      document.getElementById('txt-pg').textContent = profile.auth.pg ? 'Connected' : 'Play Games';
+      document.getElementById('txt-fb').textContent = profile.type === 'facebook' ? 'Facebook Connected ✓' : 'Login with Facebook';
+      document.getElementById('txt-email').textContent = profile.type === 'email' ? 'Email Connected ✓' : 'Email ID Login';
+      document.getElementById('txt-guest').textContent = profile.type === 'guest' ? 'Guest Active ✓' : 'Guest Login';
     }
 
     function openProfile() { syncProfileUI(); document.getElementById('profile-overlay').classList.remove('hidden'); }
@@ -444,34 +491,134 @@
       try { navigator.clipboard.writeText(profile.uid); } catch {}
       toast('📋 Player ID কপি হয়েছে: ' + profile.uid);
     }
-    function editStatusPrompt() {
-      showModal(`
-        <div class="modal-title">✏️ স্ট্যাটাস আপডেট করুন</div>
-        <input class="room-input" id="inp-status" maxlength="40" value="${profile.status.replace(/"/g,'&quot;')}" placeholder="আপনার স্ট্যাটাস লিখুন..." />
-        <button class="btn-gold" onclick="profile.status=document.getElementById('inp-status').value.trim();saveProfile();closeModal();toast('✅ স্ট্যাটাস সেভ হয়েছে!');">💾 সেভ করুন</button>
-      `);
-    }
+
+    /* 1. Edit Name, Status & Avatar */
     function openEditProfile() {
       showModal(`
-        <div class="modal-title">📝 Edit Profile</div>
-        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Player Name:</div>
-        <input class="room-input" id="inp-name" maxlength="16" value="${profile.name.replace(/"/g,'&quot;')}" />
-        <div style="font-size:12px;font-weight:700;margin:10px 0 6px;">Choose Avatar:</div>
-        <div style="display:flex;justify-content:center;gap:10px;">
-          ${AVATARS.map((svg, idx) => `<div onclick="profile.avatarIdx=${idx};saveProfile();openEditProfile();" style="width:54px;height:54px;border-radius:10px;overflow:hidden;border:3px solid ${profile.avatarIdx===idx?'#facc15':'#fff'};cursor:pointer;">${svg}</div>`).join('')}
+        <div class="modal-title">📝 প্রোফাইল ও নাম পরিবর্তন</div>
+        <label class="field-lbl">আপনার নিজের নাম লিখুন (Player Name):</label>
+        <input class="room-input" id="inp-name" maxlength="18" value="${profile.name.replace(/"/g,'&quot;')}" placeholder="নিজের নাম লিখুন..." />
+        <label class="field-lbl">বায়ো / স্ট্যাটাস (Status):</label>
+        <input class="room-input" id="inp-status" maxlength="40" value="${profile.status.replace(/"/g,'&quot;')}" placeholder="যেমন: Ludo Champion!" />
+        <label class="field-lbl">অ্যাভাটার বেছে নিন:</label>
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:6px;">
+          ${AVATARS.map((svg, idx) => `<div onclick="profile.avatarIdx=${idx};saveProfile();openEditProfile();" style="width:52px;height:52px;border-radius:10px;overflow:hidden;border:3px solid ${profile.avatarIdx===idx?'#facc15':'#fff'};cursor:pointer;">${svg}</div>`).join('')}
         </div>
-        <button class="btn-gold" onclick="const n=document.getElementById('inp-name').value.trim();if(n)profile.name=n;saveProfile();closeModal();toast('✅ প্রোফাইল আপডেট হয়েছে!');">💾 Save Profile</button>
+        <button class="btn-gold" onclick="saveProfileEdits()">💾 নাম ও প্রোফাইল সেভ করুন</button>
       `);
     }
+    function saveProfileEdits() {
+      const n = document.getElementById('inp-name').value.trim();
+      const s = document.getElementById('inp-status').value.trim();
+      if (!n) { toast('⚠️ দয়া করে একটি নাম লিখুন'); return; }
+      profile.name = n;
+      profile.status = s;
+      saveProfile();
+      closeModal();
+      toast('✅ নাম ও প্রোফাইল আপডেট হয়েছে: ' + n);
+    }
+    function editStatusPrompt() { openEditProfile(); }
+
+    /* 2. Email ID Login System */
+    function openEmailLogin() {
+      showModal(`
+        <div class="modal-title">✉️ Email ID দিয়ে লগইন</div>
+        <p style="font-size:12px;text-align:center;color:#e0f2fe;margin-bottom:6px;">আপনার ইমেইল আইডি দিলে সব পয়েন্ট, জয় ও লসের হিসাব এই ইমেইলে সেভ থাকবে।</p>
+        <label class="field-lbl">ইমেইল আইডি (Email Address):</label>
+        <input class="room-input" id="login-email" type="email" value="${profile.type==='email'?profile.email:''}" placeholder="example@gmail.com" />
+        <label class="field-lbl">প্রোফাইলের নাম (Player Name):</label>
+        <input class="room-input" id="login-email-name" maxlength="18" value="${profile.name.replace(/"/g,'&quot;')}" placeholder="আপনার নাম লিখুন" />
+        <button class="btn-gold" onclick="submitEmailLogin()">🚀 Email দিয়ে লগইন করুন</button>
+      `);
+    }
+    function submitEmailLogin() {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const customName = document.getElementById('login-email-name').value.trim();
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        toast('⚠️ সঠিক ইমেইল আইডি লিখুন (যেমন name@gmail.com)');
+        return;
+      }
+      const key = 'email:' + email;
+      if (accountStore.users[key]) {
+        accountStore.currentKey = key;
+        profile = accountStore.users[key];
+        if (customName) profile.name = customName;
+      } else {
+        const base = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
+        profile = makeDefaultUser({
+          ...base,
+          key,
+          type: 'email',
+          email,
+          uid: genUidFromStr(key),
+          name: customName || email.split('@')[0]
+        });
+        accountStore.currentKey = key;
+      }
+      saveProfile();
+      closeModal();
+      toast('✅ ইমেইল আইডি দিয়ে লগইন সফল: ' + email);
+    }
+
+    /* 3. Facebook Login System */
+    function openFacebookLogin() {
+      showModal(`
+        <div class="modal-title">🔵 Login with Facebook</div>
+        <p style="font-size:12px;text-align:center;color:#e0f2fe;margin-bottom:6px;">ফেসবুক অ্যাকাউন্ট দিয়ে লগইন করে আপনার গেম ডেটা ও পয়েন্ট সংরক্ষণ করুন।</p>
+        <label class="field-lbl">ফেসবুক প্রোফাইল নাম (Facebook Name):</label>
+        <input class="room-input" id="fb-name" maxlength="18" value="${profile.name.replace(/"/g,'&quot;')}" placeholder="Facebook Name" />
+        <label class="field-lbl">ফেসবুক ইমেইল বা মোবাইল নম্বর:</label>
+        <input class="room-input" id="fb-contact" value="${profile.type==='facebook'?profile.email:''}" placeholder="Email or Phone" />
+        <button class="btn-gold" onclick="submitFacebookLogin()">🔵 Continue with Facebook</button>
+      `);
+    }
+    function submitFacebookLogin() {
+      const fbName = document.getElementById('fb-name').value.trim();
+      const fbContact = document.getElementById('fb-contact').value.trim();
+      if (!fbName) { toast('⚠️ আপনার ফেসবুক নাম লিখুন'); return; }
+      const idStr = (fbContact || fbName).toLowerCase();
+      const key = 'fb:' + idStr;
+      if (accountStore.users[key]) {
+        accountStore.currentKey = key;
+        profile = accountStore.users[key];
+        profile.name = fbName;
+      } else {
+        const base = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
+        profile = makeDefaultUser({
+          ...base,
+          key,
+          type: 'facebook',
+          email: fbContact || fbName,
+          uid: genUidFromStr(key),
+          name: fbName
+        });
+        accountStore.currentKey = key;
+      }
+      saveProfile();
+      closeModal();
+      toast('✅ Facebook দিয়ে লগইন সম্পন্ন হয়েছে!');
+    }
+
+    /* 4. Guest Login System */
+    function switchToGuest() {
+      if (!accountStore.users['guest']) {
+        accountStore.users['guest'] = makeDefaultUser();
+      }
+      accountStore.currentKey = 'guest';
+      profile = accountStore.users['guest'];
+      saveProfile();
+      toast('👤 Guest Login চালু হয়েছে (' + profile.name + ')');
+    }
+
     function saveCloudData() {
       saveProfile();
-      toast('☁️ MoonRio-এর ডেটা ক্লাউডে সেভ হয়েছে!');
+      toast('☁️ ' + profile.name + '-এর সব পয়েন্ট ও ডেটা সেভ হয়েছে!');
     }
     function changeDeviceModal() {
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ name: profile.name, coins: profile.coins, diamonds: profile.diamonds, won: profile.won }))));
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ name: profile.name, coins: profile.coins, diamonds: profile.diamonds, played: profile.played, won: profile.won, lost: profile.lost, rating: profile.rating }))));
       showModal(`
-        <div class="modal-title">📱 Change Device</div>
-        <p style="font-size:12px;text-align:center;margin-bottom:6px;">অন্য মোবাইলে আইডি নিতে নিচের ব্যাকআপ কোড কপি করুন:</p>
+        <div class="modal-title">📱 Account Backup Code</div>
+        <p style="font-size:12px;text-align:center;margin-bottom:6px;">অন্য ফোনে আপনার পয়েন্ট ও প্রোফাইল নিতে কোডটি কপি করুন:</p>
         <div class="code-box" style="font-size:11px;word-break:break-all;letter-spacing:0;">${code}</div>
         <button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};closeModal();toast('📋 ব্যাকআপ কোড কপি হয়েছে!');">📋 কোড কপি করুন</button>
       `);
@@ -480,11 +627,6 @@
       profile.diamonds += 100;
       saveProfile();
       toast('💎 +100 Diamonds যোগ হয়েছে!');
-    }
-    function toggleAuth(k) {
-      profile.auth[k] = !profile.auth[k];
-      saveProfile();
-      toast(profile.auth[k] ? '✅ অ্যাকাউন্ট লিংক হয়েছে!' : 'অ্যাকাউন্ট ডিসকানেক্ট হয়েছে');
     }
 
     /* Core Ludo Engine */
@@ -559,6 +701,15 @@
     function curColor(){return state.active[state.turn];}
     function movableList(col,d){const a=[];state.pawns[col].forEach((s,i)=>{if((s===-1&&d===6)||(s>=0&&s+d<=56))a.push(i);});return a;}
 
+    function addXp(pts) {
+      profile.xp += pts;
+      while (profile.xp >= 180) {
+        profile.xp -= 180;
+        profile.level += 1;
+        toast('🎉 Level Up! এখন আপনি Level ' + profile.level);
+      }
+    }
+
     function render(){
       const cur=curColor(), mov=state.phase==='MOVE'?movableList(cur,state.dice):[];
       COLORS.forEach(col=>{
@@ -569,4 +720,133 @@
         document.getElementById(`status-${col}`).textContent=!st.active?'':col===cur?(state.phase==='ROLL'?'ছক্কা মারুন!':`চাল দিন (${state.dice})`):'অপেক্ষা...';
         for(let i=0;i<4;i++){
           const el=pawnEls[col][i];
-          if(!st
+          if(!st.active){el.style.display='none';continue;}
+          el.style.display='grid';
+          const [r,c]=getPos(col,state.pawns[col][i],i);
+          el.style.left=`${((c+.5)/15)*100}%`; el.style.top=`${((r+.5)/15)*100}%`;
+          el.classList.toggle('movable',col===cur&&mov.includes(i));
+        }
+      });
+      try{if(state.phase!=='OVER')localStorage.setItem('ludo_save',JSON.stringify(state));}catch{}
+      if(state.phase!=='OVER'&&state.seats[cur].cpu&&!busy){
+        setTimeout(()=>{
+          if(!state||curColor()!==cur||busy)return;
+          if(state.phase==='ROLL')rollDice(cur,true);
+          else{const m=movableList(cur,state.dice);if(m.length)movePawn(cur,m[0],true);}
+        },550);
+      }
+    }
+
+    function rollDice(col,cpu=false){
+      if(!state||busy||state.phase!=='ROLL'||col!==curColor()||(state.seats[col].cpu&&!cpu))return;
+      busy=true;
+      const val=Math.floor(Math.random()*6)+1, rot={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]}[val];
+      const cb=document.getElementById(`cube-${col}`), st=performance.now();
+      for(let i=0;i<4;i++)tone(240+i*60,'triangle',.05,.12,i*.05);
+      (function anim(now){
+        const t=Math.min(1,(now-st)/450), e=1-Math.pow(1-t,3);
+        cb.style.transform=`rotateX(${(1-e)*720+rot[0]}deg) rotateY(${(1-e)*540+rot[1]}deg)`;
+        if(t<1)requestAnimationFrame(anim);
+        else{
+          state.dice=val;
+          if(val===6){[523,659,784,1046].forEach((f,i)=>tone(f,'triangle',.13,.16,i*.06));state.sixes++;if(state.sixes===3){toast('পরপর তিনটি ৬! দান বাতিল');busy=false;nextTurn();return;}}
+          else state.sixes=0;
+          const m=movableList(col,val);
+          if(!m.length){busy=false;setTimeout(nextTurn,400);}
+          else if(m.length===1&&!state.seats[col].cpu){state.phase='MOVE';busy=false;movePawn(col,m[0]);}
+          else{state.phase='MOVE';busy=false;render();}
+        }
+      })(st);
+    }
+
+    function nextTurn(){state.sixes=0;state.phase='ROLL';state.turn=(state.turn+1)%state.active.length;render();}
+
+    function movePawn(col,idx,cpu=false){
+      if(!state||busy||state.phase!=='MOVE'||col!==curColor()||(state.seats[col].cpu&&!cpu))return;
+      if(!movableList(col,state.dice).includes(idx))return;
+      busy=true;
+      const curS=state.pawns[col][idx], tgt=curS===-1?0:curS+state.dice;
+      const pts=[getPos(col,curS,idx)];
+      if(curS===-1)pts.push(getPos(col,0,idx));
+      else for(let s=curS+1;s<=tgt;s++)pts.push(getPos(col,s,idx));
+      const el=pawnEls[col][idx]; el.classList.remove('movable');
+      let seg=0;
+      (function step(){
+        if(seg>=pts.length-1){
+          state.pawns[col][idx]=tgt;
+          let bonus=state.dice===6;
+          if(tgt===56){
+            bonus=true;toast('🎉 গুটি হোমে পৌঁছেছে!');
+            if(col==='blue'){profile.captured++;profile.rating+=15;addXp(20);saveProfile();}
+          }
+          if(tgt>=0&&tgt<=50){
+            const g=(OFFSET[col]+tgt)%52;
+            if(!SAFE.has(g))state.active.forEach(op=>{if(op!==col)state.pawns[op].forEach((os,oi)=>{if(os>=0&&os<=50&&(OFFSET[op]+os)%52===g){
+              state.pawns[op][oi]=-1;bonus=true;toast('💥 গুটি কাটা হয়েছে!');
+              if(col==='blue'){profile.killed++;profile.rating+=25;addXp(25);saveProfile();}
+            }});});
+          }
+          if(state.pawns[col].every(s=>s===56)){
+            state.phase='OVER';try{localStorage.removeItem('ludo_save');}catch{}busy=false;
+            profile.played++;
+            if(col==='blue'){
+              profile.won++;profile.streak++;profile.coins+=500;profile.rating+=100;addXp(50);
+            } else {
+              profile.lost++;profile.streak=0;profile.rating=Math.max(0,profile.rating-10);addXp(10);
+            }
+            saveProfile();
+            showModal(`<div class="modal-title">🏆 ${state.seats[col].name} বিজয়ী!</div><p style="text-align:center;font-size:13px;margin-bottom:8px;">মোট খেলা: ${profile.played} | জয়: ${profile.won} | লস: ${profile.lost} | পয়েন্ট: ${profile.rating}</p><button class="btn-gold" onclick="closeModal();goHome()">🏠 হোম স্ক্রিন</button>`);return;
+          }
+          busy=false;
+          if(bonus){state.phase='ROLL';render();}else nextTurn();
+          return;
+        }
+        const [r1,c1]=pts[seg],[r2,c2]=pts[seg+1],st=performance.now();tone(440+seg*30,'sine',.06,.13);
+        (function f(now){
+          const t=Math.min(1,(now-st)/110),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+          el.style.left=`${((c1+(c2-c1)*e+.5)/15)*100}%`; el.style.top=`${((r1+(r2-r1)*e+.5)/15)*100}%`;
+          if(t<1)requestAnimationFrame(f);else{seg++;step();}
+        })(st);
+      })();
+    }
+
+    function begin(seats,label){
+      const pawns={};COLORS.forEach(c=>pawns[c]=[-1,-1,-1,-1]);
+      state={seats,active:COLORS.filter(c=>seats[c].active),turn:0,dice:6,phase:'ROLL',sixes:0,pawns,label};
+      document.getElementById('room-label').textContent=label;
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      render();
+    }
+    function goHome(){document.getElementById('game-screen').classList.add('hidden');document.getElementById('home-screen').classList.remove('hidden');checkSave();}
+    function checkSave(){try{document.getElementById('resume-btn').classList.toggle('hidden',!localStorage.getItem('ludo_save'));}catch{}}
+    checkSave(); syncProfileUI();
+
+    function resumeGame(){try{const s=localStorage.getItem('ludo_save');if(s){state=JSON.parse(s);document.getElementById('room-label').textContent=state.label;document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();}}catch{}}
+    function startOnline(){begin({blue:{active:true,cpu:false,name:profile.name},red:{active:false,cpu:true,name:'Red'},green:{active:true,cpu:true,name:'Riya (Online)'},yellow:{active:false,cpu:true,name:'Yellow'}},'ONLINE 1v1');}
+    function openCpu(){
+      showModal(`<div class="modal-title">🤖 COMPUTER MATCH</div><button class="btn-gold" onclick="closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:false,cpu:true,name:'Red'},green:{active:true,cpu:true,name:'Computer'},yellow:{active:false,cpu:true,name:'Yellow'}},'VS COMPUTER')">1 vs 1 (${profile.name} vs CPU)</button><button class="btn-gold" onclick="closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:true,cpu:true,name:'CPU Red'},green:{active:true,cpu:true,name:'CPU Green'},yellow:{active:true,cpu:true,name:'CPU Yellow'}},'4P VS CPU')">1 vs 3 (4 Players)</button>`);
+    }
+    let passCfg={blue:'HUMAN',red:'HUMAN',green:'CPU',yellow:'OFF'};
+    function openPass(){
+      showModal(`<div class="modal-title">👨‍👩‍👧‍👦 OFFLINE (1–4 PLAYERS)</div>${COLORS.map(c=>`<div class="seat-row"><strong style="color:${HEX[c]};text-transform:uppercase">${c}</strong><button class="icon-btn" onclick="passCfg['${c}']=passCfg['${c}']==='HUMAN'?'CPU':passCfg['${c}']==='CPU'?'OFF':'HUMAN';openPass()">${passCfg[c]}</button></div>`).join('')}<button class="btn-gold" onclick="startPass()">▶️ খেলা শুরু করুন</button>`);
+    }
+    function startPass(){
+      const act=COLORS.filter(c=>passCfg[c]!=='OFF');
+      if(act.length<2){toast('কমপক্ষে ২টি সিট চালু রাখুন!');return;}
+      const seats={};COLORS.forEach(c=>seats[c]={active:passCfg[c]!=='OFF',cpu:passCfg[c]==='CPU',name:c==='blue'?profile.name:c.toUpperCase()});
+      closeModal();begin(seats,`OFFLINE ${act.length}P`);
+    }
+    function openFriends(){
+      const code=Math.random().toString(36).substring(2,8).toUpperCase();
+      showModal(`<div class="modal-title">🤝 টিম কোড রুম</div><div class="code-box">${code}</div><button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:true,cpu:true,name:'Friend 2'},green:{active:true,cpu:true,name:'Friend 3'},yellow:{active:false,cpu:true,name:'Friend 4'}},'CODE: ${code}')">📋 কোড কপি ও শুরু করুন</button><input class="room-input" id="jcode" maxlength="6" placeholder="বন্ধুর টিম কোড লিখুন"/><button class="btn-gold" onclick="const v=document.getElementById('jcode').value.trim().toUpperCase();if(v.length<4){toast('সঠিক কোড লিখুন');return;}closeModal();begin({blue:{active:true,cpu:false,name:profile.name},red:{active:false,cpu:true,name:'Red'},green:{active:true,cpu:true,name:'Host'},yellow:{active:false,cpu:true,name:'Yellow'}},'CODE: '+v)">🚀 রুমে জয়েন করুন</button>`);
+    }
+    function spinWheel(){const w=[250,500,1000][Math.floor(Math.random()*3)];profile.coins+=w;saveProfile();toast(`🎡 +${w} Coins!`);}
+    function toggleVoice(b){b.classList.toggle('active');toast(b.classList.contains('active')?'🎙️ ভয়েস চালু হয়েছে!':'🎙️ ভয়েস বন্ধ');}
+    function toggleLang(){lang=lang==='bn'?'en':'bn';document.getElementById('lang-btn').textContent=lang==='bn'?'EN':'বাং';toast(lang==='bn'?'বাংলা ভাষা':'English Language');}
+    function toggleSound(){soundOn=!soundOn;document.getElementById('sound-btn').textContent=soundOn?'🔊':'🔇';document.getElementById('game-sound-btn').textContent=soundOn?'🔊':'🔇';}
+    function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;return;}showModal(`<div class="modal-title">📲 অ্যাপ ইনস্টল</div><p style="font-size:13px;line-height:1.6">Chrome ব্রাউজারের ওপরে ডানদিকের <b>⋮ মেনু</b> থেকে <b>Add to Home screen</b> বা <b>Install app</b> চাপুন।</p><button class="btn-gold" onclick="closeModal()">OK</button>`);}
+    function shareGame(){if(navigator.share){navigator.share({title:'Ludo King — '+profile.name,url:location.href}).catch(()=>{});return;}try{navigator.clipboard.writeText(location.href);}catch{}toast('🔗 শেয়ার লিংক কপি হয়েছে!');}
+  </script>
+</body>
+</html>
