@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b2e6e" />
+  <title>Ludo King — Classic Edition</title>
+  <style>
+    :root { --blue:#0088ee; --red:#ee1c25; --green:#009933; --yellow:#ffd500; }
+    * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-tap-highlight-color:transparent; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:radial-gradient(circle at 50% 25%,#164eb5 0%,#092459 65%,#051436 100%); color:#fff; min-height:100dvh; display:flex; justify-content:center; align-items:center; overflow-x:hidden; }
+    #app { width:100%; max-width:440px; min-height:100dvh; display:flex; flex-direction:column; justify-content:space-between; padding:8px 12px 10px; }
+    .hidden { display:none !important; }
+    #home-screen { display:flex; flex-direction:column; justify-content:space-between; flex:1; }
+    .top-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; }
+    .profile-pill { display:flex; align-items:center; gap:7px; background:rgba(5,20,56,.9); border:1.5px solid #ffd166; border-radius:999px; padding:3px 11px 3px 4px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+    .profile-pill:active { transform:scale(.97); }
+    .avatar-circle { width:34px; height:34px; border-radius:50%; background:#5b21b6; border:2px solid #ffd166; overflow:hidden; display:grid; place-items:center; flex-shrink:0; }
+    .currency-group { display:flex; align-items:center; gap:5px; }
+    .currency-pill { background:rgba(5,20,56,.85); border:1.5px solid rgba(255,215,0,.5); border-radius:999px; padding:4px 8px; font-size:12px; font-weight:700; }
+    .icon-btn { background:linear-gradient(180deg,#1e56b8,#0f3278); border:1.5px solid #ffd166; color:#fff; border-radius:10px; padding:5px 8px; font-size:12px; font-weight:800; cursor:pointer; }
+    .hero-section { text-align:center; margin:2px 0 6px; }
+    .crown-badge { font-size:32px; line-height:1; }
+    .logo-letters { display:inline-flex; gap:5px; margin-top:2px; }
+    .logo-ball { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:21px; color:#fff; border:2.5px solid #fff; box-shadow:0 5px 12px rgba(0,0,0,.45); }
+    .king-ribbon { display:inline-block; margin-top:-4px; background:linear-gradient(180deg,#ff4d4d,#b91c1c); border:2px solid #ffe66d; border-radius:8px; padding:1px 16px; font-size:13px; font-weight:900; letter-spacing:2px; color:#ffe66d; }
+    .action-strip { display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin-bottom:8px; }
+    .pill-cta { border:1.5px solid #fff; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:800; cursor:pointer; color:#fff; }
+    .pill-cta.install { background:linear-gradient(180deg,#10b981,#047857); }
+    .pill-cta.share { background:linear-gradient(180deg,#3b82f6,#1d4ed8); }
+    .pill-cta.resume { background:linear-gradient(180deg,#f59e0b,#b45309); }
+    .mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:2px 0 8px; }
+    .mode-card { background:linear-gradient(180deg,#ffe97d 0%,#ffb703 55%,#e07a00 100%); border:3px solid #fff7cc; border-radius:18px; padding:12px 10px; text-align:center; color:#3b1700; cursor:pointer; box-shadow:0 5px 0 #8a4400,0 10px 20px rgba(0,0,0,.45); }
+    .mode-card:active { transform:translateY(3px); }
+    .mode-icon { font-size:30px; margin-bottom:3px; }
+    .mode-title { font-size:15px; font-weight:900; }
+    .mode-sub { font-size:11px; font-weight:700; opacity:.85; margin-top:2px; }
+    .bottom-dock { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:rgba(6,22,58,.9); border:1.5px solid rgba(255,215,0,.45); border-radius:16px; padding:7px; }
+    .dock-btn { background:linear-gradient(180deg,#1b4ea8,#0e2e6b); border:1.5px solid rgba(255,215,0,.55); border-radius:12px; padding:6px 4px; color:#fff; font-size:11px; font-weight:800; cursor:pointer; }
+
+    /* Game Screen */
+    #game-screen { display:flex; flex-direction:column; justify-content:space-between; gap:4px; flex:1; }
+    .game-header { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .room-badge { background:rgba(5,20,56,.88); border:1.5px solid #ffd166; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; color:#ffe66d; }
+    .voice-pill { background:rgba(5,20,56,.88); border:1.5px solid #38bdf8; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; color:#fff; }
+    .voice-pill.active { border-color:#22c55e; background:rgba(20,83,45,.92); }
+    .pods-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .player-pod { flex:1; max-width:175px; height:54px; background:rgba(6,24,64,.9); border:2px solid rgba(255,255,255,.22); border-radius:14px; padding:4px 8px; display:flex; align-items:center; justify-content:space-between; }
+    .player-pod.inactive-seat { opacity:.35; pointer-events:none; }
+    .player-pod.active-turn { border-color:#ffe66d; box-shadow:0 0 15px rgba(255,215,0,.65); background:rgba(16,48,118,.96); }
+    .pod-name { font-size:12px; font-weight:800; }
+    .pod-status { font-size:10px; font-weight:700; color:#fde047; }
+    .dice-pocket { width:44px; height:44px; border-radius:11px; background:rgba(2,10,30,.75); border:1.5px solid rgba(255,255,255,.25); position:relative; overflow:hidden; display:grid; place-items:center; perspective:260px; cursor:pointer; }
+    .dice-riser { width:32px; height:32px; transform:translateY(125%) scale(.7); opacity:0; transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s ease; transform-style:preserve-3d; }
+    .player-pod.active-turn .dice-riser { transform:translateY(0%) scale(1); opacity:1; }
+    .cube-3d { width:100%; height:100%; position:relative; transform-style:preserve-3d; }
+    .cube-face { position:absolute; inset:0; background:linear-gradient(145deg,#fff,#e2e8f0); border:1.5px solid #cbd5e1; border-radius:7px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:4px; }
+    .pip { width:6px; height:6px; border-radius:50%; background:#1e293b; align-self:center; justify-self:center; }
+    .pip.red { background:#dc2626; width:7px; height:7px; }
+    .f1{transform:rotateY(0deg) translateZ(16px)} .f2{transform:rotateY(90deg) translateZ(16px)} .f3{transform:rotateX(90deg) translateZ(16px)}
+    .f4{transform:rotateX(-90deg) translateZ(16px)} .f5{transform:rotateY(-90deg) translateZ(16px)} .f6{transform:rotateY(180deg) translateZ(16px)}
+
+    /* FLAT 2D CLASSIC LUDO BOARD */
+    .board-wrap {
+      position:relative;
+      width:100%;
+      aspect-ratio:1/1;
+      background:#ffffff;
+      border:1.5px solid #1e293b;
+      border-radius:0;
+      overflow:hidden;
+    }
+    #board-grid { width:100%; height:100%; display:grid; grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr); }
+    .cell {
+      border:0.5px solid rgba(30,41,59,.45);
+      display:grid;
+      place-items:center;
+      color:#1e293b;
+      overflow:hidden;
+      position:relative;
+    }
+    .c-white { background:#ffffff; }
+    .c-red { background:#ee1c25; }
+    .c-green { background:#009933; }
+    .c-yellow { background:#ffd500; }
+    .c-blue { background:#0088ee; }
+
+    /* 4 Corner Yards */
+    .yard-box { position:absolute; width:40%; height:40%; padding:6.6667%; pointer-events:none; border:0.5px solid rgba(30,41,59,.45); }
+    .yard-green { left:0; top:0; background:#009933; }
+    .yard-yellow { right:0; top:0; background:#ffd500; }
+    .yard-blue { right:0; bottom:0; background:#0088ee; }
+    .yard-red { left:0; bottom:0; background:#ee1c25; }
+
+    .yard-inner {
+      width:100%;
+      height:100%;
+      background:#ffffff;
+      border-radius:18px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:1fr 1fr;
+      place-items:center;
+      padding:8%;
+      position:relative;
+    }
+    .yard-slot {
+      width:68%;
+      height:68%;
+      border-radius:50%;
+    }
+    .slot-green { background:#009933; }
+    .slot-yellow { background:#ffd500; }
+    .slot-blue { background:#0088ee; }
+    .slot-red { background:#ee1c25; }
+
+    /* Center Home Triangles */
+    .center-home {
+      position:absolute;
+      left:40%;
+      top:40%;
+      width:20%;
+      height:20%;
+      background:conic-gradient(from -45deg,#ffd500 0deg 90deg,#0088ee 90deg 180deg,#ee1c25 180deg 270deg,#009933 270deg 360deg);
+      border:0.5px solid rgba(30,41,59,.55);
+      pointer-events:none;
+    }
+    .center-home::before {
+      content:'';
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(45deg, transparent 49.1%, rgba(30,41,59,.55) 49.5%, rgba(30,41,59,.55) 50.5%, transparent 50.9%),
+        linear-gradient(-45deg, transparent 49.1%, rgba(30,41,59,.55) 49.5%, rgba(30,41,59,.55) 50.5%, transparent 50.9%);
+    }
+
+    /* Board Effects Layer (Home Entry Burst & Capture Impact Shockwave) */
+    #fx-layer { position:absolute; inset:0; pointer-events:none; z-index:25; overflow:hidden; }
+    .home-spark {
+      position:absolute;
+      font-size:17px;
+      font-weight:900;
+      animation:sparkFly .85s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform:translate(-50%,-50%) scale(.4) rotate(0deg); opacity:1; }
+      100% { transform:translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(180deg); opacity:0; }
+    }
+    .pulse-ring {
+      position:absolute;
+      width:18%;
+      height:18%;
+      border-radius:50%;
+      border:4px solid #fde047;
+      box-shadow:0 0 18px #facc15;
+      animation:ringExpand .7s ease-out forwards;
+    }
+    @keyframes ringExpand {
+      0% { transform:translate(-50%,-50%) scale(.4); opacity:1; }
+      100% { transform:translate(-50%,-50%) scale(2.1); opacity:0; }
+    }
+    .capture-trail-dot {
+      position:absolute;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      pointer-events:none;
+      animation:trailFade .45s ease-out forwards;
+    }
+    @keyframes trailFade {
+      0% { transform:translate(-50%,-50%) scale(1.1); opacity:.9; }
+      100% { transform:translate(-50%,-50%) scale(0.1); opacity:0; }
+    }
+
+    #pawn-layer { position:absolute; inset:0; pointer-events:none; z-index:10; }
+    .pawn-unit { position:absolute; width:7.2%; height:7.2%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+    .pawn-ring { position:absolute; bottom:-3px; width:96%; height:96%; border-radius:50%; border:2.5px dashed #1e293b; opacity:0; pointer-events:none; }
+    .pawn-unit.movable .pawn-ring { opacity:1; animation:spin 1.4s linear infinite; }
+    @keyframes spin { from{transform:rotate(0deg) scale(1.1)} to{transform:rotate(360deg) scale(1.1)} }
+    .emoji-bar { display:flex; justify-content:center; gap:8px; }
+    .emoji-btn { background:rgba(6,24,64,.88); border:1.5px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
+
+    /* ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE (Fireworks + Rising Balloons + Flying Icons) */
+    #victory-stage {
+      position:fixed;
+      inset:0;
+      background:radial-gradient(circle at 50% 42%, rgba(30,58,138,.94) 0%, rgba(4,12,38,.98) 78%);
+      z-index:400;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      overflow:hidden;
+    }
+    #victory-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+    #victory-sky-layer { position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden; }
+    .victory-rays {
+      position:absolute;
+      width:160vmax;
+      height:160vmax;
+      background:repeating-conic-gradient(from 0deg, rgba(250,204,21,.18) 0deg 9deg, transparent 9deg 18deg);
+      animation:rotateRays 12s linear infinite;
+      pointer-events:none;
+      z-index:0;
+    }
+    @keyframes rotateRays { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+    /* Rising Glossy Balloons */
+    .cel-balloon {
+      position:absolute;
+      bottom:-90px;
+      width:36px;
+      height:44px;
+      border-radius:50% 50% 48% 48%;
+      box-shadow:inset -6px -8px 14px rgba(0,0,0,.28), inset 6px 6px 12px rgba(255,255,255,.55), 0 6px 14px rgba(0,0,0,.35);
+      animation:balloonRise var(--dur) ease-in infinite;
+      animation-delay:var(--delay);
+    }
+    .cel-balloon::before {
+      content:'';
+      position:absolute;
+      bottom:-5px;
+      left:50%;
+      transform:translateX(-50%);
+      border-left:5px solid transparent;
+      border-right:5px solid transparent;
+      border-bottom:6px solid inherit;
+    }
+    .cel-balloon::after {
+      content:'';
+      position:absolute;
+      bottom:-34px;
+      left:50%;
+      width:1.5px;
+      height:30px;
+      background:rgba(255,255,255,.65);
+    }
+    @keyframes balloonRise {
+      0% { transform:translateY(0) translateX(0) rotate(-4deg); opacity:0; }
+      10% { opacity:1; }
+      50% { transform:translateY(-55vh) translateX(var(--sway)) rotate(5deg); }
+      100% { transform:translateY(-118vh) translateX(calc(var(--sway) * -0.7)) rotate(-4deg); opacity:0.9; }
+    }
+
+    /* 4 Types of Flying & Swirling Celebration Icons (Crowns, Trophies, Shooting Stars, Poppers) */
+    .cel-flyer {
+      position:absolute;
+      font-size:28px;
+      filter:drop-shadow(0 4px 10px rgba(250,204,21,.75));
+      animation:flyAcross var(--fdur) cubic-bezier(.25,.8,.25,1) infinite;
+      animation-delay:var(--fdelay);
+    }
+    @keyframes flyAcross {
+      0% { transform:translate(var(--sx), var(--sy)) scale(.3) rotate(0deg); opacity:0; }
+      18% { opacity:1; }
+      65% { transform:translate(var(--mx), var(--my)) scale(1.25) rotate(220deg); opacity:1; }
+      100% { transform:translate(var(--ex), var(--ey)) scale(.75) rotate(420deg); opacity:0; }
+    }
+
+    .victory-card {
+      position:relative;
+      z-index:3;
+      width:100%;
+      max-width:365px;
+      background:linear-gradient(180deg, rgba(17,58,138,.95) 0%, rgba(7,25,68,.97) 100%);
+      border:3.5px solid #facc15;
+      border-radius:26px;
+      padding:22px 16px 18px;
+      text-align:center;
+      box-shadow:0 0 48px rgba(250,204,21,.75), 0 18px 36px rgba(0,0,0,.8);
+      animation:stagePopIn .55s cubic-bezier(.17,.89,.32,1.27) forwards;
+    }
+    @keyframes stagePopIn {
+      0% { transform:scale(.4) translateY(45px); opacity:0; }
+      100% { transform:scale(1) translateY(0); opacity:1; }
+    }
+    .trophy-hero {
+      font-size:76px;
+      line-height:1;
+      display:inline-block;
+      filter:drop-shadow(0 6px 18px rgba(250,204,21,.95));
+      animation:trophyFloat 1.3s ease-in-out infinite alternate;
+    }
+    @keyframes trophyFloat {
+      0% { transform:translateY(0) scale(1) rotate(-4deg); }
+      100% { transform:translateY(-10px) scale(1.1) rotate(4deg); }
+    }
+    .champ-ribbon {
+      margin:8px auto 10px;
+      background:linear-gradient(180deg,#ef4444,#b91c1c);
+      border:2.5px solid #fde047;
+      border-radius:999px;
+      padding:5px 18px;
+      display:inline-block;
+      font-size:13px;
+      font-weight:900;
+      letter-spacing:1.8px;
+      color:#fde047;
+      text-shadow:0 2px 3px rgba(0,0,0,.7);
+      box-shadow:0 4px 12px rgba(0,0,0,.45);
+    }
+    .winner-headline {
+      font-size:25px;
+      font-weight:900;
+      color:#ffffff;
+      text-shadow:0 2px 10px rgba(250,204,21,.8);
+      margin-bottom:4px;
+    }
+    .winner-sub {
+      font-size:12.5px;
+      font-weight:700;
+      color:#bae6fd;
+      margin-bottom:12px;
+    }
+    .victory-stats-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:6px;
+      background:rgba(4,14,38,.78);
+      border:1.5px solid rgba(250,204,21,.5);
+      border-radius:14px;
+      padding:9px 6px;
+      margin-bottom:12px;
+    }
+    .v-stat-num { font-size:16px; font-weight:900; color:#fde047; }
+    .v-stat-lbl { font-size:10px; font-weight:700; color:#cbd5e1; margin-top:1px; }
+
+    /* STATISTICS & FULL ACCOUNT PROFILE OVERLAY */
+    #profile-overlay { position:fixed; inset:0; background:rgba(3,10,28,.9); z-index:200; display:flex; justify-content:center; align-items:flex-start; padding:10px 8px; overflow-y:auto; }
+    .stats-shell { width:100%; max-width:395px; position:relative; padding-top:14px; margin:auto; }
+    .stats-ribbon { position:relative; margin:0 auto -14px; width:68%; background:linear-gradient(180deg,#ef4444,#b91c1c); border:2.5px solid #facc15; border-radius:8px; text-align:center; padding:4px 10px; font-size:17px; font-weight:900; letter-spacing:1.5px; color:#fde047; text-shadow:0 2px 3px rgba(0,0,0,.7); box-shadow:0 4px 10px rgba(0,0,0,.5); z-index:5; }
+    .stats-board { background:linear-gradient(180deg,#1249a8 0%,#08286b 45%,#051947 100%); border:3px solid #facc15; border-radius:22px; padding:18px 10px 12px; box-shadow:0 12px 30px rgba(0,0,0,.75); }
+    .id-strip { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; }
+    .mini-sq-btn { width:28px; height:28px; border-radius:7px; border:1.5px solid #fff; display:grid; place-items:center; font-size:14px; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,.4); flex-shrink:0; }
+    .mini-sq-btn.globe { background:linear-gradient(180deg,#38bdf8,#0284c7); }
+    .mini-sq-btn.copy { background:linear-gradient(180deg,#fb923c,#ea580c); }
+    .uid-text { font-size:11px; font-weight:800; color:#e0f2fe; letter-spacing:.2px; text-shadow:0 1px 2px #000; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    .profile-banner-card {
+      background:
+        linear-gradient(135deg, #dbeafe 25%, transparent 25%) -10px 0,
+        linear-gradient(225deg, #dbeafe 25%, transparent 25%) -10px 0,
+        linear-gradient(315deg, #dbeafe 25%, transparent 25%),
+        linear-gradient(45deg, #dbeafe 25%, #eff6ff 25%);
+      background-size: 20px 20px;
+      border:2.5px solid #60a5fa;
+      border-radius:14px;
+      padding:8px;
+      display:flex;
+      gap:9px;
+      align-items:center;
+      box-shadow:inset 0 0 0 2px #fff, 0 4px 10px rgba(0,0,0,.35);
+      margin-bottom:6px;
+    }
+    .hero-avatar-frame { width:74px; height:80px; flex-shrink:0; background:linear-gradient(180deg,#7c3aed,#4c1d95); border:3px solid #fff; border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,.45); overflow:hidden; display:grid; place-items:center; cursor:pointer; }
+    .banner-right { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+    .banner-top-blue { background:linear-gradient(180deg,#2563eb,#1d4ed8); border-radius:9px; padding:5px 8px; border:1.5px solid #93c5fd; }
+    .player-name-row { display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:14.5px; font-weight:900; color:#fff; }
+    .name-edit-mini { background:rgba(255,255,255,.2); border:1px solid #fff; border-radius:5px; padding:1px 5px; font-size:10px; color:#fff; cursor:pointer; }
+    .auth-tag { display:inline-block; font-size:9.5px; font-weight:800; background:rgba(4,16,44,.65); color:#93c5fd; border-radius:999px; padding:1px 7px; margin-top:2px; }
+    .player-bal-row { display:flex; align-items:center; justify-content:space-between; margin-top:3px; font-size:12px; font-weight:800; color:#fde047; }
+    .status-input-row { display:flex; align-items:center; background:#fff; border:1.5px solid #93c5fd; border-radius:8px; padding:3px 4px 3px 8px; gap:4px; }
+    .status-text { flex:1; font-size:11.5px; color:#64748b; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+    .status-edit-btn { width:24px; height:22px; background:linear-gradient(180deg,#3b82f6,#1d4ed8); border:none; border-radius:5px; color:#fff; font-size:12px; cursor:pointer; display:grid; place-items:center; }
+
+    .level-label-row { display:flex; justify-content:space-between; font-size:11px; font-weight:800; color:#e2e8f0; margin-bottom:2px; padding:0 4px; }
+    .xp-bar-wrap { position:relative; height:20px; background:#041230; border:2px solid #3b82f6; border-radius:999px; display:flex; align-items:center; justify-content:center; margin-bottom:7px; padding-left:18px; }
+    .xp-star { position:absolute; left:-4px; font-size:22px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+    .xp-fill { position:absolute; left:0; top:0; bottom:0; width:4%; background:linear-gradient(90deg,#facc15,#f59e0b); border-radius:999px; transition:width .3s ease; }
+    .xp-text { position:relative; z-index:2; font-size:11.5px; font-weight:900; color:#fff; }
+
+    .stats-list { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
+    .stat-row { background:linear-gradient(180deg,#0c327a,#071e4d); border:1.5px solid #2563eb; border-radius:999px; padding:3.5px 12px 3.5px 8px; display:flex; align-items:center; justify-content:space-between; }
+    .stat-left { display:flex; align-items:center; gap:7px; font-size:10.8px; font-weight:800; color:#f8fafc; letter-spacing:.2px; }
+    .stat-ico { width:19px; text-align:center; font-size:13.5px; }
+    .stat-val { font-size:12.5px; font-weight:900; color:#fde047; }
+
+    .social-panel { background:rgba(4,16,44,.72); border:1.5px solid #1d4ed8; border-radius:14px; padding:8px; margin-bottom:8px; }
+    .cloud-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:7px; }
+    .cloud-btn { background:rgba(15,45,105,.75); border:1px solid #3b82f6; border-radius:9px; padding:4px 4px; display:flex; align-items:center; justify-content:center; gap:3px; color:#fff; font-size:10px; font-weight:800; cursor:pointer; }
+    .fb-btn { width:100%; background:#1877f2; border:none; border-radius:8px; padding:7px; color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; margin-bottom:6px; box-shadow:0 3px 6px rgba(0,0,0,.35); }
+    .gp-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .white-auth-btn { background:#fff; border:none; border-radius:8px; padding:6.5px 4px; color:#1e293b; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,.3); }
+    .guest-auth-btn { background:linear-gradient(180deg,#334155,#1e293b); border:1.5px solid #94a3b8; border-radius:8px; padding:6px 4px; color:#f8fafc; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer; }
+
+    .edit-profile-btn { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto; width:62%; background:linear-gradient(180deg,#1e40af,#0f256e); border:2.5px solid #f59e0b; border-radius:999px; padding:6px 12px; color:#fff; font-size:13.5px; font-weight:900; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.45); }
+    .back-sq-btn { margin-top:8px; width:38px; height:36px; background:linear-gradient(180deg,#fde047,#eab308); border:2.5px solid #fff; border-radius:10px; color:#1e3a8a; font-size:19px; font-weight:900; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,.5); }
+
+    .saved-acc-card { display:flex; align-items:center; justify-content:space-between; background:rgba(15,45,105,.85); border:1.5px solid #60a5fa; border-radius:10px; padding:7px 10px; margin-bottom:6px; cursor:pointer; }
+    .saved-acc-card:active { transform:scale(.98); }
+
+    /* Ad Banner Slot */
+    .ad-banner-box { width:100%; min-height:54px; margin-top:6px; background:rgba(5,20,56,.85); border:1.5px dashed rgba(255,215,0,.5); border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; padding:2px; }
+    .ad-placeholder { font-size:11px; color:#fde047; opacity:.85; font-weight:700; }
+
+    .toast-bubble { position:fixed; top:64px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.96); border:1.5px solid #ffd166; color:#fff; padding:7px 16px; border-radius:999px; font-size:12px; font-weight:700; z-index:999; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,26,.85); display:grid; place-items:center; padding:16px; z-index:300; }
+    .modal-card { width:100%; max-width:360px; background:linear-gradient(180deg,#13429c,#092154); border:2.5px solid #ffd166; border-radius:20px; padding:18px; color:#fff; max-height:88dvh; overflow-y:auto; }
+    .modal-title { font-size:18px; font-weight:900; text-align:center; color:#ffe66d; margin-bottom:10px; }
+    .seat-row { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.3); border-radius:10px; padding:7px 10px; margin-bottom:7px; }
+    .btn-gold { width:100%; background:linear-gradient(180deg,#ffe66d,#f59e0b); border:2px solid #fff; border-radius:12px; padding:10px; font-size:14px; font-weight:900; color:#3b1700; cursor:pointer; margin-top:8px; }
+    .code-box { background:rgba(0,0,0,.4); border:2px dashed #ffe66d; border-radius:12px; padding:10px; text-align:center; font-size:20px; font-weight:900; letter-spacing:2px; color:#ffe66d; margin:8px 0; }
+    input.room-input { width:100%; padding:9px 12px; border-radius:10px; border:2px solid #ffd166; font-size:14px; font-weight:700; text-align:center; margin-top:6px; color:#0f172a; }
+    .field-lbl { font-size:12px; font-weight:700; color:#fde047; margin-top:8px; display:block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast-bubble hidden"></div>
+  <div id="app">
+    <div id="home-screen">
+      <div class="top-bar">
+        <div class="profile-pill" onclick="openProfile()">
+          <div class="avatar-circle" id="home-avatar"></div>
+          <div>
+            <div style="font-size:12px;font-weight:900;" id="home-player-name">MoonRio</div>
+            <div style="font-size:10px;color:#fde047;font-weight:700;">⭐ <span id="home-level">Level 1</span> • <span id="home-acc-type">Guest</span></div>
+          </div>
+        </div>
+        <div class="currency-group">
+          <div class="currency-pill">💎 <span id="home-diamonds">50</span></div>
+          <div class="currency-pill">🪙 <span id="coin-count">2,550</span></div>
+          <button class="icon-btn" onclick="openRules()" title="Game Rules">📜</button>
+          <button class="icon-btn" id="sound-btn" onclick="toggleSound()">🔊</button>
+        </div>
+      </div>
+
+      <div class="hero-section">
+        <div class="crown-badge">👑</div>
+        <div class="logo-letters">
+          <div class="logo-ball" style="background:var(--blue)">L</div>
+          <div class="logo-ball" style="background:var(--red)">U</div>
+          <div class="logo-ball" style="background:var(--green)">D</div>
+          <div class="logo-ball" style="background:var(--yellow);color:#3b1700">O</div>
+        </div>
+        <div><span class="king-ribbon">KING</span></div>
+      </div>
+
+      <div class="action-strip">
+        <button class="pill-cta install" onclick="installApp()">📲 <span>Install App</span></button>
+        <button class="pill-cta share" onclick="shareGame()">🔗 <span>Share Link</span></button>
+        <button class="pill-cta resume hidden" id="resume-btn" onclick="resumeGame()">▶️ <span>Resume Game</span></button>
+      </div>
+
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startOnline()">
+          <div class="mode-icon">🌐</div>
+          <div class="mode-title">ONLINE</div>
+          <div class="mode-sub">Quick Online Match</div>
+        </div>
+        <div class="mode-card" onclick="openFriends()">
+          <div class="mode-icon">🤝</div>
+          <div class="mode-title">FRIENDS</div>
+          <div class="mode-sub">Play with Team Code</div>
+        </div>
+        <div class="mode-card" onclick="openCpu()">
+          <div class="mode-icon">🤖</div>
+          <div class="mode-title">COMPUTER</div>
+          <div class="mode-sub">Offline CPU Match</div>
+        </div>
+        <div class="mode-card" onclick="openPass()">
+          <div class="mode-icon">👨‍👩‍👧‍👦</div>
+          <div class="mode-title">PASS N PLAY</div>
+          <div class="mode-sub">1–4 Players Offline</div>
+        </div>
+      </div>
+
+      <div class="bottom-dock">
+        <button class="dock-btn" onclick="spinWheel()">🎡 <span>Free Spin</span></button>
+        <button class="dock-btn" onclick="toggleVoice(this)">🎙️ <span>Voice Chat</span></button>
+        <button class="dock-btn" onclick="openProfile()">👤 <span>Profile & Login</span></button>
+      </div>
+    </div>
+
+    <div id="game-screen" class="hidden">
+      <div class="game-header">
+        <button class="icon-btn" onclick="goHome()">🏠</button>
+        <div class="room-badge" id="room-label">OFFLINE MATCH</div>
+        <button class="voice-pill" onclick="toggleVoice(this)">🎙️ Voice</button>
+        <button class="icon-btn" id="game-sound-btn" onclick="toggleSound()">🔊</button>
+      </div>
+      <div class="pods-row">
+        <div class="player-pod" id="pod-green">
+          <div><div class="pod-name" style="color:#86efac" id="name-green">Green</div><div class="pod-status" id="status-green">...</div></div>
+          <div class="dice-pocket" id="pocket-green" onclick="rollDice('green')"></div>
+        </div>
+        <div class="player-pod" id="pod-yellow">
+          <div><div class="pod-name" style="color:#fde047" id="name-yellow">Yellow</div><div class="pod-status" id="status-yellow">...</div></div>
+          <div class="dice-pocket" id="pocket-yellow" onclick="rollDice('yellow')"></div>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div id="board-grid"></div>
+        <div class="yard-box yard-green"><div class="yard-inner"><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div><div class="yard-slot slot-green"></div></div></div>
+        <div class="yard-box yard-yellow"><div class="yard-inner"><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div><div class="yard-slot slot-yellow"></div></div></div>
+        <div class="yard-box yard-blue"><div class="yard-inner"><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div><div class="yard-slot slot-blue"></div></div></div>
+        <div class="yard-box yard-red"><div class="yard-inner"><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div><div class="yard-slot slot-red"></div></div></div>
+        <div class="center-home"></div>
+        <div id="fx-layer"></div>
+        <div id="pawn-layer"></div>
+      </div>
+      <div class="pods-row">
+        <div class="player-pod" id="pod-red">
+          <div><div class="pod-name" style="color:#fca5a5" id="name-red">MoonRio</div><div class="pod-status" id="status-red">Roll Dice!</div></div>
+          <div class="dice-pocket" id="pocket-red" onclick="rollDice('red')"></div>
+        </div>
+        <div class="player-pod" id="pod-blue">
+          <div><div class="pod-name" style="color:#93c5fd" id="name-blue">Blue</div><div class="pod-status" id="status-blue">...</div></div>
+          <div class="dice-pocket" id="pocket-blue" onclick="rollDice('blue')"></div>
+        </div>
+      </div>
+      <div class="emoji-bar">
+        <button class="emoji-btn" onclick="toast(profile.name+': 👍')">👍</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': 😂')">😂</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': 🔥')">🔥</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': 😱')">😱</button>
+        <button class="emoji-btn" onclick="toast(profile.name+': Six! 🎲')">🎲</button>
+      </div>
+    </div>
+
+    <!-- ========== PASTE YOUR AD CODE BELOW ========== -->
+    <div class="ad-banner-box" id="ad-banner-slot">
+      <div class="ad-placeholder">📢 Paste your Adsterra / Monetag Banner Ad code here (320×50)</div>
+    </div>
+    <!-- ========== END AD CODE ========== -->
+  </div>
+
+  <!-- ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE (Fireworks + Balloons + Flying Icons) -->
+  <div id="victory-stage" class="hidden">
+    <div class="victory-rays"></div>
+    <canvas id="victory-canvas"></canvas>
+    <div id="victory-sky-layer"></div>
+    <div class="victory-card">
+      <div class="trophy-hero">🏆</div>
+      <div><span class="champ-ribbon" id="v-stage-tag">GRAND FINAL CHAMPION</span></div>
+      <div class="winner-headline" id="v-winner-name">MoonRio Wins!</div>
+      <div class="winner-sub" id="v-winner-sub">All 4 Tokens Reached Home! +500 Coins & +100 Points</div>
+      <div class="victory-stats-grid">
+        <div><div class="v-stat-num" id="v-st-played">1</div><div class="v-stat-lbl">PLAYED</div></div>
+        <div><div class="v-stat-num" id="v-st-won">1</div><div class="v-stat-lbl">WON</div></div>
+        <div><div class="v-stat-num" id="v-st-pts">100</div><div class="v-stat-lbl">POINTS</div></div>
+      </div>
+      <button class="btn-gold" onclick="closeVictoryStage();goHome();">🏠 Back to Home</button>
+    </div>
+  </div>
+
+  <!-- FULL PLAYER PROFILE, STATISTICS & PERSISTENT ACCOUNT SYSTEM -->
+  <div id="profile-overlay" class="hidden" onclick="if(event.target===this)closeProfile()">
+    <div class="stats-shell">
+      <div class="stats-ribbon">STATISTICS</div>
+      <div class="stats-board">
+        <div class="id-strip">
+          <div class="mini-sq-btn globe" onclick="toast('🌐 Server: Global / Asia')">🌐</div>
+          <div class="uid-text" id="prof-uid">6b1697be2b212816c0651a5a</div>
+          <div class="mini-sq-btn copy" onclick="copyUid()" title="Copy ID">📋</div>
+        </div>
+
+        <div class="profile-banner-card">
+          <div class="hero-avatar-frame" id="prof-avatar-box" onclick="openEditProfile()"></div>
+          <div class="banner-right">
+            <div class="banner-top-blue">
+              <div class="player-name-row">
+                <span>👤 <span id="prof-name">MoonRio</span></span>
+                <button class="name-edit-mini" onclick="openEditProfile()">✏️ Edit Name</button>
+              </div>
+              <div class="auth-tag" id="prof-auth-badge">👤 Guest Account</div>
+              <div class="player-bal-row">
+                <span>🪙 <span id="prof-coins">2,550</span></span>
+                <span>💎 <span id="prof-diamonds">50</span></span>
+              </div>
+            </div>
+            <div class="status-input-row" onclick="editStatusPrompt()">
+              <div class="status-text" id="prof-status">Add your status...</div>
+              <button class="status-edit-btn">✏️</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="level-label-row">
+          <span>Points: <strong style="color:#fde047" id="prof-points-top">0</strong></span>
+          <span>Level <span id="prof-level">1</span></span>
+        </div>
+        <div class="xp-bar-wrap">
+          <div class="xp-star">⭐</div>
+          <div class="xp-fill" id="prof-xp-fill"></div>
+          <div class="xp-text"><span id="prof-xp">0</span>/180</div>
+        </div>
+
+        <div class="stats-list">
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">🎲</span><span>GAMES PLAYED</span></div><div class="stat-val" id="st-played">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">👍</span><span>GAMES WON</span></div><div class="stat-val" id="st-won">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">👎</span><span>GAMES LOST</span></div><div class="stat-val" id="st-lost">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">🏆</span><span>WIN STREAK</span></div><div class="stat-val" id="st-streak">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">🎯</span><span>TOKENS CAPTURED</span></div><div class="stat-val" id="st-captured">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">💥</span><span>TOKENS KILLED</span></div><div class="stat-val" id="st-killed">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">🏅</span><span>PERFORMANCE POINTS</span></div><div class="stat-val" id="st-rating">0</div></div>
+          <div class="stat-row"><div class="stat-left"><span class="stat-ico">👑</span><span>TOURNAMENTS WON</span></div><div class="stat-val" id="st-tourney">0</div></div>
+        </div>
+
+        <div class="social-panel">
+          <div class="cloud-row">
+            <button class="cloud-btn" onclick="saveCloudData()">☁️ Save Data</button>
+            <button class="cloud-btn" onclick="changeDeviceModal()">📱 Backup / Restore</button>
+            <button class="cloud-btn" onclick="claimDiamonds()">💎 +100</button>
+          </div>
+          <button class="fb-btn" onclick="openFacebookLogin()">
+            <span style="background:#fff;color:#1877f2;border-radius:4px;padding:0 6px;font-weight:900;">f</span>
+            <span id="txt-fb">Login with Facebook</span>
+          </button>
+          <button class="white-auth-btn" style="width:100%;margin:7px 0;background:#fff;color:#1f2937" onclick="loginWithGoogle()">
+            <span style="color:#4285f4;font-weight:900">G</span> Continue with Google
+          </button>
+          <div class="gp-row">
+            <button class="white-auth-btn" onclick="openEmailLogin()">
+              <span style="color:#ea4335;font-weight:900;">✉️</span> <span id="txt-email">Email ID Login</span>
+            </button>
+            <button class="guest-auth-btn" onclick="switchToGuest()">
+              <span>👤</span> <span id="txt-guest">Guest Login</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="edit-profile-btn" onclick="openEditProfile()">📝 Edit Profile / Name</button>
+      </div>
+      <button class="back-sq-btn" onclick="closeProfile()" title="Back">↩</button>
+    </div>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card" id="modal-content"></div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    // Firebase Authentication configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyC6x93joeBC6OjnuuzUPIIOWNC5yMSOF9Q",
+      authDomain: "ludo-king-186cf.firebaseapp.com",
+      projectId: "ludo-king-186cf",
+      storageBucket: "ludo-king-186cf.firebasestorage.app",
+      messagingSenderId: "424379051188",
+      appId: "1:424379051188:web:f9b18dfccb20708fba3be1",
+      measurementId: "G-GS0J9DHHEC"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const firebaseAuth = firebase.auth();
+
+    const AVATARS = [
+      `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <rect width="100" height="100" fill="#6d28d9"/>
+        <path d="M18 100 C20 76 34 70 50 70 C66 70 80 76 82 100 Z" fill="#cbd5e1"/>
+        <path d="M36 71 L50 86 L64 71 L58 68 L50 78 L42 68 Z" fill="#334155"/>
+        <rect x="42" y="56" width="16" height="16" rx="6" fill="#e0a986"/>
+        <path d="M31 38 C31 20 69 20 69 38 C69 55 60 64 50 64 C40 64 31 55 31 38 Z" fill="#f1c29b"/>
+        <path d="M30 35 C29 16 71 16 70 35 C67 24 58 21 50 21 C42 21 33 24 30 35 Z" fill="#94a3b8"/>
+        <path d="M34 22 C42 13 62 13 67 23 C58 19 42 19 34 22 Z" fill="#e2e8f0"/>
+        <path d="M36 36 L46 38 M64 36 L54 38" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="41" cy="41" r="2.3" fill="#1e293b"/><circle cx="59" cy="41" r="2.3" fill="#1e293b"/>
+        <path d="M43 53 Q50 51 57 53" stroke="#334155" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M45 57 Q50 62 55 57 L52 62 L48 62 Z" fill="#475569"/>
+      </svg>`,
+      `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#1d4ed8"/><circle cx="50" cy="48" r="22" fill="#fde68a"/><path d="M28 32 L36 18 L50 28 L64 18 L72 32 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/><circle cx="43" cy="46" r="2.5" fill="#1e293b"/><circle cx="57" cy="46" r="2.5" fill="#1e293b"/><path d="M42 56 Q50 63 58 56" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`,
+      `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#0f766e"/><circle cx="50" cy="48" r="22" fill="#fed7aa"/><rect x="33" y="39" width="34" height="9" rx="4" fill="#0f172a"/><circle cx="42" cy="43.5" r="2.5" fill="#38bdf8"/><circle cx="58" cy="43.5" r="2.5" fill="#38bdf8"/><path d="M43 56 Q50 61 57 56" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`,
+      `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#be185d"/><circle cx="50" cy="50" r="22" fill="#fbcfe8"/><path d="M28 45 C28 22 72 22 72 45" fill="#831843"/><circle cx="43" cy="48" r="2.5" fill="#1e293b"/><circle cx="57" cy="48" r="2.5" fill="#1e293b"/><path d="M43 58 Q50 64 57 58" stroke="#1e293b" stroke-width="2.5" fill="none"/></svg>`
+    ];
+
+    function makeDefaultUser(overrides = {}) {
+      return {
+        key: 'guest',
+        type: 'guest',
+        email: '',
+        uid: '6b1697be2b212816c0651a5a',
+        name: 'MoonRio',
+        coins: 2550,
+        diamonds: 50,
+        status: '',
+        level: 1,
+        xp: 0,
+        avatarIdx: 0,
+        played: 0,
+        won: 0,
+        lost: 0,
+        streak: 0,
+        captured: 0,
+        killed: 0,
+        rating: 0,
+        tourney: 0,
+        ...overrides
+      };
+    }
+
+    function genUidFromStr(str) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0') + 'c0651a5a').slice(0, 24);
+    }
+
+    let accountStore = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem('ludo_accounts_v3')) || JSON.parse(localStorage.getItem('ludo_accounts_v2'));
+        if (raw && raw.users && raw.currentKey && raw.users[raw.currentKey]) {
+          return { lastFbKey: raw.lastFbKey || '', lastEmailKey: raw.lastEmailKey || '', ...raw };
+        }
+      } catch {}
+      const def = makeDefaultUser();
+      return { currentKey: 'guest', lastFbKey: '', lastEmailKey: '', users: { guest: def } };
+    })();
+
+    let profile = accountStore.users[accountStore.currentKey];
+
+    function saveProfile() {
+      accountStore.users[accountStore.currentKey] = profile;
+      if (profile.type === 'facebook') accountStore.lastFbKey = accountStore.currentKey;
+      if (profile.type === 'email') accountStore.lastEmailKey = accountStore.currentKey;
+      try { localStorage.setItem('ludo_accounts_v3', JSON.stringify(accountStore)); } catch {}
+      syncProfileUI();
+    }
+
+    function switchAccountTo(targetKey) {
+      if (!accountStore.users[targetKey]) return;
+      saveProfile();
+      accountStore.currentKey = targetKey;
+      profile = accountStore.users[targetKey];
+      saveProfile();
+      closeModal();
+      toast(`✅ Switched to ${profile.name} (Points: ${profile.rating})`);
+    }
+
+    function syncProfileUI() {
+      const av = AVATARS[profile.avatarIdx % AVATARS.length];
+      document.getElementById('home-avatar').innerHTML = av;
+      document.getElementById('prof-avatar-box').innerHTML = av;
+      document.getElementById('home-player-name').textContent = profile.name;
+      document.getElementById('prof-name').textContent = profile.name;
+      document.getElementById('home-level').textContent = `Level ${profile.level}`;
+      document.getElementById('prof-level').textContent = profile.level;
+      document.getElementById('home-diamonds').textContent = profile.diamonds.toLocaleString();
+      document.getElementById('prof-diamonds').textContent = profile.diamonds.toLocaleString();
+      document.getElementById('coin-count').textContent = profile.coins.toLocaleString();
+      document.getElementById('prof-coins').textContent = profile.coins.toLocaleString();
+      document.getElementById('prof-uid').textContent = profile.uid;
+
+      const typeMap = { guest: 'Guest', facebook: 'Facebook', email: 'Email ID' };
+      document.getElementById('home-acc-type').textContent = typeMap[profile.type] || 'Guest';
+
+      const badge = document.getElementById('prof-auth-badge');
+      if (profile.type === 'facebook') {
+        badge.textContent = `🔵 Facebook: ${profile.email || profile.name}`;
+        badge.style.color = '#93c5fd';
+      } else if (profile.type === 'email') {
+        badge.textContent = `✉️ Email: ${profile.email}`;
+        badge.style.color = '#86efac';
+      } else {
+        badge.textContent = '👤 Guest Account';
+        badge.style.color = '#fde047';
+      }
+
+      const stEl = document.getElementById('prof-status');
+      if (profile.status && profile.status.trim()) {
+        stEl.textContent = profile.status;
+        stEl.style.color = '#0f172a';
+      } else {
+        stEl.textContent = 'Add your status...';
+        stEl.style.color = '#64748b';
+      }
+
+      document.getElementById('prof-xp').textContent = profile.xp;
+      document.getElementById('prof-points-top').textContent = profile.rating;
+      document.getElementById('prof-xp-fill').style.width = `${Math.min(100, Math.max(4, (profile.xp / 180) * 100))}%`;
+
+      document.getElementById('st-played').textContent = profile.played;
+      document.getElementById('st-won').textContent = profile.won;
+      document.getElementById('st-lost').textContent = profile.lost;
+      document.getElementById('st-streak').textContent = profile.streak;
+      document.getElementById('st-captured').textContent = profile.captured;
+      document.getElementById('st-killed').textContent = profile.killed;
+      document.getElementById('st-rating').textContent = profile.rating;
+      document.getElementById('st-tourney').textContent = profile.tourney;
+
+      document.getElementById('txt-fb').textContent = profile.type === 'facebook' ? 'Facebook Connected ✓' : 'Login with Facebook';
+      document.getElementById('txt-email').textContent = profile.type === 'email' ? 'Email Connected ✓' : 'Email ID Login';
+      document.getElementById('txt-guest').textContent = profile.type === 'guest' ? 'Guest Active ✓' : 'Guest Login';
+    }
+
+    function openProfile() { syncProfileUI(); document.getElementById('profile-overlay').classList.remove('hidden'); }
+    function closeProfile() { document.getElementById('profile-overlay').classList.add('hidden'); }
+    function copyUid() {
+      try { navigator.clipboard.writeText(profile.uid); } catch {}
+      toast('📋 Player ID copied: ' + profile.uid);
+    }
+
+    function openEditProfile() {
+      showModal(`
+        <div class="modal-title">📝 Edit Profile & Name</div>
+        <label class="field-lbl">Player Name:</label>
+        <input class="room-input" id="inp-name" maxlength="18" value="${profile.name.replace(/"/g,'&quot;')}" placeholder="Enter your name..." />
+        <label class="field-lbl">Bio / Status:</label>
+        <input class="room-input" id="inp-status" maxlength="40" value="${profile.status.replace(/"/g,'&quot;')}" placeholder="e.g., Ludo Champion!" />
+        <label class="field-lbl">Choose Avatar:</label>
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:6px;">
+          ${AVATARS.map((svg, idx) => `<div onclick="profile.avatarIdx=${idx};saveProfile();openEditProfile();" style="width:52px;height:52px;border-radius:10px;overflow:hidden;border:3px solid ${profile.avatarIdx===idx?'#facc15':'#fff'};cursor:pointer;">${svg}</div>`).join('')}
+        </div>
+        <button class="btn-gold" onclick="saveProfileEdits()">💾 Save Profile</button>
+      `);
+    }
+    function saveProfileEdits() {
+      const n = document.getElementById('inp-name').value.trim();
+      const s = document.getElementById('inp-status').value.trim();
+      if (!n) { toast('⚠️ Please enter a player name'); return; }
+      profile.name = n;
+      profile.status = s;
+      saveProfile();
+      closeModal();
+      toast('✅ Profile updated: ' + n);
+    }
+    function editStatusPrompt() { openEditProfile(); }
+
+    function savedAccountsHtml(filterType) {
+      const list = Object.values(accountStore.users).filter(u => u.type === filterType);
+      if (!list.length) return '';
+      return `
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:800;color:#93c5fd;margin-bottom:4px;">Saved ${filterType === 'facebook' ? 'Facebook' : 'Email'} Accounts (Tap to Login):</div>
+          ${list.map(u => `
+            <div class="saved-acc-card" onclick="switchAccountTo('${u.key.replace(/'/g,"\\'")}')">
+              <div>
+                <div style="font-size:13px;font-weight:900;color:#fff;">${u.name} ${accountStore.currentKey===u.key?'✅':''}</div>
+                <div style="font-size:10.5px;color:#cbd5e1;">${u.email || u.uid}</div>
+              </div>
+              <div style="text-align:right;font-size:11px;font-weight:800;color:#fde047;">
+                <div>Pts: ${u.rating}</div>
+                <div>Won: ${u.won}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openEmailLogin() {
+      const prevEmailUser = accountStore.lastEmailKey ? accountStore.users[accountStore.lastEmailKey] : null;
+      const defaultEmail = profile.type === 'email' ? profile.email : (prevEmailUser ? prevEmailUser.email : '');
+      const defaultName = profile.name || (prevEmailUser ? prevEmailUser.name : '');
+      showModal(`
+        <div class="modal-title">✉️ Firebase Email Login</div>
+        <label class="field-lbl">Email Address:</label>
+        <input class="room-input" id="login-email" type="email" autocomplete="email" value="${defaultEmail.replace(/"/g,'&quot;')}" placeholder="example@gmail.com" />
+        <label class="field-lbl">Password:</label>
+        <input class="room-input" id="login-password" type="password" autocomplete="current-password" placeholder="Enter password (minimum 6 characters)" />
+        <label class="field-lbl">Player Name (new account only):</label>
+        <input class="room-input" id="login-email-name" maxlength="18" value="${defaultName.replace(/"/g,'&quot;')}" placeholder="Enter your name" />
+        <button class="btn-gold" onclick="submitEmailLogin(false)">🚀 Login</button>
+        <button class="btn-gold" onclick="submitEmailLogin(true)">✨ Create New Account</button>
+        <p style="font-size:11px;text-align:center;margin-top:6px;color:#cbd5e1">Your password is sent securely to Firebase Authentication.</p>
+      `);
+    }
+
+    async function submitEmailLogin(createAccount) {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const customName = document.getElementById('login-email-name').value.trim();
+      if (!email || !email.includes('@')) { toast('⚠️ Enter a valid email address'); return; }
+      if (password.length < 6) { toast('⚠️ Password must be at least 6 characters'); return; }
+      try {
+        const credential = createAccount
+          ? await firebaseAuth.createUserWithEmailAndPassword(email, password)
+          : await firebaseAuth.signInWithEmailAndPassword(email, password);
+        await applyFirebaseUser(credential.user, customName);
+        closeModal();
+        toast(createAccount ? '✅ Firebase account created!' : '✅ Logged in with Firebase!');
+      } catch (error) {
+        const messages = {
+          'auth/email-already-in-use': 'This email already has an account. Tap Login.',
+          'auth/invalid-credential': 'Email or password is incorrect.',
+          'auth/user-not-found': 'Account not found. Tap Create New Account.',
+          'auth/wrong-password': 'Incorrect password.',
+          'auth/weak-password': 'Choose a stronger password (6+ characters).',
+          'auth/invalid-email': 'Email address is not valid.',
+          'auth/too-many-requests': 'Too many attempts. Try again later.',
+          'auth/operation-not-allowed': 'Enable Email/Password in Firebase Authentication.'
+        };
+        toast('⚠️ ' + (messages[error.code] || error.message));
+      }
+    }
+
+    async function loginWithGoogle() {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await firebaseAuth.signInWithPopup(provider);
+        await applyFirebaseUser(result.user, result.user.displayName || '');
+        closeModal();
+        toast('✅ Google login successful!');
+      } catch (error) {
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+          try { await firebaseAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); }
+          catch (redirectError) { toast('⚠️ Google login: ' + redirectError.message); }
+          return;
+        }
+        toast('⚠️ Google login: ' + (error.code === 'auth/unauthorized-domain' ? 'Add this website domain in Firebase Authentication → Settings → Authorized domains.' : error.message));
+      }
+    }
+
+    async function applyFirebaseUser(firebaseUser, preferredName) {
+      if (!firebaseUser) return;
+      const key = 'firebase:' + firebaseUser.uid;
+      const existing = accountStore.users[key];
+      const carry = existing || (profile.type === 'guest' ? { ...profile } : makeDefaultUser());
+      profile = makeDefaultUser({
+        ...carry,
+        key,
+        type: 'email',
+        email: firebaseUser.email || '',
+        uid: firebaseUser.uid,
+        name: preferredName || firebaseUser.displayName || carry.name || (firebaseUser.email || 'Player').split('@')[0]
+      });
+      accountStore.currentKey = key;
+      saveProfile();
+    }
+
+    async function handleGoogleRedirectResult() {
+      try {
+        const result = await firebaseAuth.getRedirectResult();
+        if (result && result.user) {
+          await applyFirebaseUser(result.user, result.user.displayName || '');
+          toast('✅ Google login successful!');
+        }
+      } catch (error) {
+        toast('⚠️ Google login: ' + error.message);
+      }
+    }
+
+    function openFacebookLogin() {
+      showModal(`
+        <div class="modal-title">🔵 Facebook Login</div>
+        <p style="font-size:13px;line-height:1.5;text-align:center">Facebook sign-in is not configured in Firebase yet. Email/Password and Google sign-in are ready.</p>
+        <button class="btn-gold" onclick="closeModal();loginWithGoogle()">Continue with Google</button>
+        <button class="btn-gold" onclick="closeModal();openEmailLogin()">Use Email Login</button>
+      `);
+    }
+
+    function switchToGuest() {
+      saveProfile();
+      if (!accountStore.users['guest']) {
+        accountStore.users['guest'] = makeDefaultUser();
+      }
+      accountStore.currentKey = 'guest';
+      profile = accountStore.users['guest'];
+      saveProfile();
+      toast(`👤 Guest Mode (${profile.name} • Points: ${profile.rating})`);
+    }
+
+    function saveCloudData() {
+      saveProfile();
+      if (firebaseAuth.currentUser) {
+        toast('✅ Profile saved on this device. Cloud game-data sync needs a database setup.');
+      } else {
+        toast('💾 Saved on this device. Login to connect your Firebase account.');
+      }
+    }
+    function changeDeviceModal() {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ name: profile.name, coins: profile.coins, diamonds: profile.diamonds, played: profile.played, won: profile.won, lost: profile.lost, rating: profile.rating, level: profile.level, xp: profile.xp }))));
+      showModal(`
+        <div class="modal-title">📱 Backup / Restore Code</div>
+        <p style="font-size:11.5px;text-align:center;margin-bottom:4px;">Copy this code to save your points, or paste a backup code below to restore:</p>
+        <div class="code-box" style="font-size:10px;word-break:break-all;letter-spacing:0;">${code}</div>
+        <button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};toast('📋 Backup code copied!');">📋 Copy My Backup Code</button>
+        <input class="room-input" id="restore-inp" placeholder="Paste backup code here to restore..." />
+        <button class="btn-gold" onclick="restoreFromCode()">♻️ Restore Points</button>
+      `);
+    }
+    function restoreFromCode() {
+      try {
+        const raw = document.getElementById('restore-inp').value.trim();
+        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof data.rating === 'number') {
+          Object.assign(profile, data);
+          saveProfile();
+          closeModal();
+          toast('✅ Points & Profile Restored!');
+        } else { toast('⚠️ Invalid backup code'); }
+      } catch { toast('⚠️ Invalid backup code'); }
+    }
+    function claimDiamonds() {
+      profile.diamonds += 100;
+      saveProfile();
+      toast('💎 +100 Diamonds added!');
+    }
+
+    /* Core Ludo Engine */
+    const COLORS=['red','green','yellow','blue'];
+    const USER_COLOR='red';
+    const PAWN_PALETTE = {
+      blue:   { main: '#0088ee', light: '#7dd3fc', dark: '#0c4a6e' },
+      red:    { main: '#ee1c25', light: '#fca5a5', dark: '#7f1d1d' },
+      green:  { main: '#009933', light: '#86efac', dark: '#14532d' },
+      yellow: { main: '#ffd500', light: '#fef08a', dark: '#854d0e' }
+    };
+    const OFFSET={red:0,green:13,yellow:26,blue:39};
+    const SAFE=new Set([0,8,13,21,26,34,39,47]);
+    const TRACK=[[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6]];
+    const HOME={
+      red:[[13,7],[12,7],[11,7],[10,7],[9,7]],
+      green:[[7,1],[7,2],[7,3],[7,4],[7,5]],
+      yellow:[[1,7],[2,7],[3,7],[4,7],[5,7]],
+      blue:[[7,13],[7,12],[7,11],[7,10],[7,9]]
+    };
+    const YARD={
+      green:[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]],
+      yellow:[[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]],
+      blue:[[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]],
+      red:[[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]]
+    };
+    const GOAL={red:[7.85,7],green:[7,6.15],yellow:[6.15,7],blue:[7,7.85]};
+    let soundOn=true, actx=null, state=null, busy=false, deferredPrompt=null, victoryAnimId=null, fireworkTimer=null;
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+
+    function tone(f,t='sine',d=.09,g=.14,dl=0){
+      if(!soundOn)return;
+      try{
+        if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+        if(actx.state==='suspended')actx.resume();
+        const o=actx.createOscillator(),gn=actx.createGain();
+        o.type=t;o.frequency.setValueAtTime(f,actx.currentTime+dl);
+        gn.gain.setValueAtTime(g,actx.currentTime+dl);gn.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dl+d);
+        o.connect(gn);gn.connect(actx.destination);o.start(actx.currentTime+dl);o.stop(actx.currentTime+dl+d);
+      }catch{}
+    }
+
+    function sweepTone(fStart,fEnd,t='sine',d=.25,g=.18,dl=0){
+      if(!soundOn)return;
+      try{
+        if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+        if(actx.state==='suspended')actx.resume();
+        const o=actx.createOscillator(),gn=actx.createGain();
+        o.type=t;
+        o.frequency.setValueAtTime(fStart,actx.currentTime+dl);
+        o.frequency.exponentialRampToValueAtTime(Math.max(20,fEnd),actx.currentTime+dl+d);
+        gn.gain.setValueAtTime(g,actx.currentTime+dl);
+        gn.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dl+d);
+        o.connect(gn);gn.connect(actx.destination);
+        o.start(actx.currentTime+dl);o.stop(actx.currentTime+dl+d);
+      }catch{}
+    }
+
+    /* 1. Distinct Capture Impact + Retreat Whistle Sound */
+    function playCaptureSound(){
+      if(!soundOn)return;
+      sweepTone(220, 48, 'sawtooth', 0.22, 0.24, 0.00);
+      sweepTone(150, 38, 'sine',     0.26, 0.26, 0.02);
+      sweepTone(1050, 310, 'triangle', 0.48, 0.18, 0.14);
+      tone(293.66, 'square', 0.12, 0.11, 0.45);
+      tone(220.00, 'square', 0.18, 0.11, 0.56);
+    }
+
+    /* Visual Burst at Specific Board Coordinates (r, c) */
+    function triggerBoardBurst(r, c, ringColor, icons){
+      const layer=document.getElementById('fx-layer');
+      if(!layer)return;
+      const leftPct=`${((c+.5)/15)*100}%`;
+      const topPct=`${((r+.5)/15)*100}%`;
+
+      const ring=document.createElement('div');
+      ring.className='pulse-ring';
+      ring.style.left=leftPct;
+      ring.style.top=topPct;
+      ring.style.borderColor=ringColor;
+      ring.style.boxShadow=`0 0 18px ${ringColor}`;
+      layer.appendChild(ring);
+      setTimeout(()=>ring.remove(),750);
+
+      for(let i=0;i<10;i++){
+        const sp=document.createElement('div');
+        sp.className='home-spark';
+        sp.style.left=leftPct;
+        sp.style.top=topPct;
+        const ang=(Math.PI*2*i)/10;
+        const dist=54+Math.random()*32;
+        sp.style.setProperty('--tx',`${Math.cos(ang)*dist}px`);
+        sp.style.setProperty('--ty',`${Math.sin(ang)*dist}px`);
+        sp.textContent=icons[i%icons.length];
+        layer.appendChild(sp);
+        setTimeout(()=>sp.remove(),900);
+      }
+    }
+
+    /* Dramatic Spiral-Arc Flight Animation Returning Captured Pawn to its Yard */
+    function animateCapturedReturn(op, oi, fromR, fromC, onDone){
+      const el=pawnEls[op][oi];
+      const [toR, toC]=YARD[op][oi];
+      const layer=document.getElementById('fx-layer');
+      const pal=PAWN_PALETTE[op];
+      const startTime=performance.now();
+      const duration=680;
+      let lastTrail=0;
+
+      el.style.zIndex='45';
+      (function fly(now){
+        const t=Math.min(1,(now-startTime)/duration);
+        const ease=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+        const curC=fromC+(toC-fromC)*ease;
+        const arcLift=Math.sin(t*Math.PI)*2.4;
+        const curR=fromR+(toR-fromR)*ease - arcLift;
+        const spinDeg=t*1080;
+        const scaleVal=1+Math.sin(t*Math.PI)*0.65;
+
+        const leftPct=((curC+.5)/15)*100;
+        const topPct=((curR+.5)/15)*100;
+        el.style.left=`${leftPct}%`;
+        el.style.top=`${topPct}%`;
+        el.style.transform=`translate(-50%,-62%) scale(${scaleVal.toFixed(2)}) rotate(${spinDeg.toFixed(0)}deg)`;
+
+        if(layer && now-lastTrail>55 && t<0.92){
+          lastTrail=now;
+          const dot=document.createElement('div');
+          dot.className='capture-trail-dot';
+          dot.style.left=`${leftPct}%`;
+          dot.style.top=`${topPct}%`;
+          dot.style.background=pal.main;
+          dot.style.boxShadow=`0 0 8px ${pal.light}`;
+          layer.appendChild(dot);
+          setTimeout(()=>dot.remove(),460);
+        }
+
+        if(t<1){
+          requestAnimationFrame(fly);
+        } else {
+          el.style.transform='translate(-50%,-62%) scale(1)';
+          el.style.zIndex='10';
+          onDone();
+        }
+      })(startTime);
+    }
+
+    /* 2. Distinct Celebratory Bell & Chime Sound when ANY Token Enters Home */
+    function playTokenHomeSound(){
+      if(!soundOn)return;
+      const notes=[
+        {f:523.25,t:'triangle',d:.18,g:.18,dl:0.00},
+        {f:659.25,t:'triangle',d:.18,g:.18,dl:0.07},
+        {f:783.99,t:'triangle',d:.20,g:.20,dl:0.14},
+        {f:1046.50,t:'sine',   d:.42,g:.22,dl:0.21},
+        {f:1318.51,t:'sine',   d:.45,g:.15,dl:0.25},
+        {f:1567.98,t:'sine',   d:.50,g:.14,dl:0.29}
+      ];
+      notes.forEach(n=>tone(n.f,n.t,n.d,n.g,n.dl));
+    }
+
+    /* 3. Ultra-High Celebrity Championship Fanfare + Firework Pop Sound */
+    function playFireworkPop(){
+      if(!soundOn)return;
+      sweepTone(190, 42, 'sine', 0.25, 0.16, 0);
+      [1200,1560,1980,2400].forEach((f,i)=>tone(f+Math.random()*300,'triangle',.08,.07,i*.03));
+    }
+
+    function playChampionshipFanfare(){
+      if(!soundOn)return;
+      const fanfare=[
+        {f:392.00,t:'sawtooth',d:.16,g:.14,dl:0.00},
+        {f:523.25,t:'sawtooth',d:.16,g:.15,dl:0.13},
+        {f:659.25,t:'sawtooth',d:.16,g:.16,dl:0.26},
+        {f:783.99,t:'triangle',d:.32,g:.20,dl:0.39},
+        {f:659.25,t:'triangle',d:.16,g:.16,dl:0.65},
+        {f:783.99,t:'triangle',d:.16,g:.18,dl:0.79},
+        {f:1046.50,t:'triangle',d:.80,g:.24,dl:0.94},
+        {f:523.25,t:'sine',    d:.80,g:.16,dl:0.94},
+        {f:659.25,t:'sine',    d:.80,g:.16,dl:0.94},
+        {f:1318.51,t:'sine',   d:.70,g:.15,dl:1.05}
+      ];
+      fanfare.forEach(n=>tone(n.f,n.t,n.d,n.g,n.dl));
+    }
+
+    /* Ultra-High Celebrity Victory Stage: Real Fireworks + Rising Balloons + 4 Flying Icon Types */
+    function showChampionshipVictory(winnerName, isUserWin){
+      playChampionshipFanfare();
+      const stage=document.getElementById('victory-stage');
+      document.getElementById('v-stage-tag').textContent=isUserWin?'GRAND FINAL CHAMPION':'TOURNAMENT FINALE';
+      document.getElementById('v-winner-name').textContent=`${winnerName} Wins!`;
+      document.getElementById('v-winner-sub').textContent=isUserWin
+        ?'All 4 Tokens Home! +500 Coins & +100 Points'
+        :`Played: ${profile.played} • Won: ${profile.won} • Lost: ${profile.lost}`;
+      document.getElementById('v-st-played').textContent=profile.played;
+      document.getElementById('v-st-won').textContent=profile.won;
+      document.getElementById('v-st-pts').textContent=profile.rating;
+
+      /* Populate Rising Balloons + 4 Distinct Types of Flying Celebration Icons */
+      const sky=document.getElementById('victory-sky-layer');
+      sky.innerHTML='';
+      const balloonColors=['#ef4444','#3b82f6','#22c55e','#facc15','#ec4899','#a855f7','#06b6d4','#f97316'];
+      for(let i=0;i<22;i++){
+        const b=document.createElement('div');
+        b.className='cel-balloon';
+        const col=balloonColors[i%balloonColors.length];
+        b.style.background=`radial-gradient(circle at 30% 28%, #ffffff 0%, ${col} 42%, #0f172a 135%)`;
+        b.style.borderBottomColor=col;
+        b.style.left=`${3+Math.random()*90}%`;
+        b.style.setProperty('--dur',`${4.2+Math.random()*3.2}s`);
+        b.style.setProperty('--delay',`${(i*0.22)%3.5}s`);
+        b.style.setProperty('--sway',`${(Math.random()-0.5)*75}px`);
+        sky.appendChild(b);
+      }
+
+      const flyerIcons=['👑','🏆','🌟','🎉'];
+      for(let i=0;i<20;i++){
+        const fl=document.createElement('div');
+        fl.className='cel-flyer';
+        fl.textContent=flyerIcons[i%flyerIcons.length];
+        const fromLeft=i%2===0;
+        fl.style.setProperty('--sx', fromLeft ? '-40px' : `${window.innerWidth+20}px`);
+        fl.style.setProperty('--sy', `${15+Math.random()*75}vh`);
+        fl.style.setProperty('--mx', `${20+Math.random()*60}vw`);
+        fl.style.setProperty('--my', `${10+Math.random()*55}vh`);
+        fl.style.setProperty('--ex', fromLeft ? `${window.innerWidth+40}px` : '-40px');
+        fl.style.setProperty('--ey', `${5+Math.random()*50}vh`);
+        fl.style.setProperty('--fdur', `${2.8+Math.random()*2.2}s`);
+        fl.style.setProperty('--fdelay', `${(i*0.28)%3.2}s`);
+        sky.appendChild(fl);
+      }
+
+      stage.classList.remove('hidden');
+
+      /* Multi-Burst Fireworks & Confetti Canvas */
+      const canvas=document.getElementById('victory-canvas');
+      const ctx=canvas.getContext('2d');
+      canvas.width=window.innerWidth;
+      canvas.height=window.innerHeight;
+      const palette=['#facc15','#ef4444','#22c55e','#38bdf8','#f472b6','#a855f7','#ffffff'];
+      const confetti=Array.from({length:80},()=>({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height-canvas.height,
+        w:6+Math.random()*7,
+        h:10+Math.random()*8,
+        vy:2.0+Math.random()*3.0,
+        vx:(Math.random()-0.5)*2.2,
+        rot:Math.random()*Math.PI*2,
+        vr:(Math.random()-0.5)*0.14,
+        color:palette[Math.floor(Math.random()*palette.length)]
+      }));
+
+      const sparks=[];
+      function spawnFirework(){
+        const cx=canvas.width*(0.15+Math.random()*0.7);
+        const cy=canvas.height*(0.12+Math.random()*0.42);
+        const mainCol=palette[Math.floor(Math.random()*palette.length)];
+        const altCol=palette[Math.floor(Math.random()*palette.length)];
+        playFireworkPop();
+        for(let k=0;k<48;k++){
+          const ang=(Math.PI*2*k)/48+(Math.random()-0.5)*0.12;
+          const spd=1.8+Math.random()*4.8;
+          sparks.push({
+            x:cx, y:cy,
+            vx:Math.cos(ang)*spd,
+            vy:Math.sin(ang)*spd,
+            alpha:1,
+            decay:0.014+Math.random()*0.012,
+            size:2.4+Math.random()*2.4,
+            color:k%2===0?mainCol:altCol
+          });
+        }
+      }
+
+      spawnFirework();
+      setTimeout(spawnFirework, 450);
+      if(fireworkTimer)clearInterval(fireworkTimer);
+      fireworkTimer=setInterval(spawnFirework, 950);
+
+      if(victoryAnimId)cancelAnimationFrame(victoryAnimId);
+      (function loop(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        confetti.forEach(p=>{
+          p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+          if(p.y>canvas.height+20){p.y=-15;p.x=Math.random()*canvas.width;}
+          ctx.save();
+          ctx.translate(p.x,p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle=p.color;
+          ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+          ctx.restore();
+        });
+
+        for(let i=sparks.length-1;i>=0;i--){
+          const s=sparks[i];
+          s.x+=s.vx;
+          s.y+=s.vy;
+          s.vy+=0.055;
+          s.vx*=0.985;
+          s.alpha-=s.decay;
+          if(s.alpha<=0){sparks.splice(i,1);continue;}
+          ctx.save();
+          ctx.globalAlpha=Math.max(0,s.alpha);
+          ctx.fillStyle=s.color;
+          ctx.shadowBlur=10;
+          ctx.shadowColor=s.color;
+          ctx.beginPath();
+          ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        victoryAnimId=requestAnimationFrame(loop);
+      })();
+    }
+
+    function closeVictoryStage(){
+      if(victoryAnimId){cancelAnimationFrame(victoryAnimId);victoryAnimId=null;}
+      if(fireworkTimer){clearInterval(fireworkTimer);fireworkTimer=null;}
+      document.getElementById('victory-sky-layer').innerHTML='';
+      document.getElementById('victory-stage').classList.add('hidden');
+    }
+
+    function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2300);}
+    function showModal(h){document.getElementById('modal-content').innerHTML=h;document.getElementById('modal-backdrop').classList.remove('hidden');}
+    function closeModal(){document.getElementById('modal-backdrop').classList.add('hidden');}
+
+    /* Build Flat 2D 15x15 Board */
+    (()=>{
+      const g=document.getElementById('board-grid');
+      const starCoords=new Set([...SAFE].map(i=>TRACK[i].join(',')));
+      const coloredStarts=new Set(['13,6','6,1','1,8','8,13']);
+      const entryArrows={'14,7':'^','7,0':'>','0,7':'v','7,14':'<'};
+      const arrowColors={'14,7':'#ee1c25','7,0':'#009933','0,7':'#eab308','7,14':'#0088ee'};
+      for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+        const d=document.createElement('div'); d.className='cell c-white';
+        if((r===13&&c===6)||(c===7&&r>=9&&r<=13))d.className='cell c-red';
+        else if((r===6&&c===1)||(r===7&&c>=1&&c<=5))d.className='cell c-green';
+        else if((r===1&&c===8)||(c===7&&r>=1&&r<=5))d.className='cell c-yellow';
+        else if((r===8&&c===13)||(r===7&&c>=9&&c<=13))d.className='cell c-blue';
+        const key=`${r},${c}`;
+        if(starCoords.has(key)){
+          const isStart=coloredStarts.has(key);
+          d.innerHTML=`<svg viewBox="0 0 24 24" width="76%" height="76%" style="display:block"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="none" stroke="${isStart?'#ffffff':'#334155'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+        } else if(entryArrows[key]){
+          d.innerHTML=`<span style="font-size:13px;font-weight:900;color:${arrowColors[key]};">${entryArrows[key]}</span>`;
+        }
+        g.appendChild(d);
+      }
+      const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+      COLORS.forEach(col=>{
+        const pk=document.getElementById(`pocket-${col}`), rs=document.createElement('div'), cb=document.createElement('div');
+        rs.className='dice-riser'; cb.className='cube-3d'; cb.id=`cube-${col}`;
+        for(let f=1;f<=6;f++){
+          const fc=document.createElement('div'); fc.className=`cube-face f${f}`;
+          for(let i=0;i<9;i++){const p=document.createElement('div');if(pips[f].includes(i))p.className=f===1?'pip red':'pip';fc.appendChild(p);}
+          cb.appendChild(fc);
+        }
+        rs.appendChild(cb); pk.appendChild(rs);
+      });
+    })();
+
+    /* Location-Pin Style Pawns */
+    const pawnEls={};
+    (()=>{
+      const ly=document.getElementById('pawn-layer');
+      COLORS.forEach(col=>{
+        const pal=PAWN_PALETTE[col];
+        pawnEls[col]=[];
+        for(let i=0;i<4;i++){
+          const el=document.createElement('div'); el.className='pawn-unit';
+          const sId=`psilver-${col}-${i}`, cId=`pcore-${col}-${i}`;
+          el.innerHTML=`
+            <div class="pawn-ring"></div>
+            <svg viewBox="0 0 64 78" width="100%" height="100%" style="overflow:visible">
+              <defs>
+                <linearGradient id="${sId}" x1="15%" y1="5%" x2="85%" y2="95%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="48%" stop-color="#e2e8f0"/>
+                  <stop offset="100%" stop-color="#94a3b8"/>
+                </linearGradient>
+                <radialGradient id="${cId}" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="${pal.light}"/>
+                  <stop offset="52%" stop-color="${pal.main}"/>
+                  <stop offset="100%" stop-color="${pal.dark}"/>
+                </radialGradient>
+              </defs>
+              <circle cx="32" cy="63" r="15.5" fill="${pal.main}" stroke="${pal.dark}" stroke-width="1.5"/>
+              <circle cx="32" cy="63" r="10.2" fill="#6b1d1a" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+              <path d="M32 3 C15.5 3 5.5 15 5.5 29.5 C5.5 44.5 32 63 32 63 C32 63 58.5 44.5 58.5 29.5 C58.5 15 48.5 3 32 3 Z" fill="url(#${sId})" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="32" cy="28" r="13.2" fill="url(#${cId})" stroke="#475569" stroke-width="1.4"/>
+              <ellipse cx="28" cy="22.5" rx="5.5" ry="3.2" transform="rotate(-25 28 22.5)" fill="rgba(255,255,255,0.42)"/>
+            </svg>`;
+          el.onclick=()=>movePawn(col,i);
+          ly.appendChild(el); pawnEls[col].push(el);
+        }
+      });
+    })();
+
+    function getPos(col,st,i){
+      if(st===-1)return YARD[col][i];
+      if(st<=50)return TRACK[(OFFSET[col]+st)%52];
+      if(st<=55)return HOME[col][st-51];
+      return GOAL[col];
+    }
+    function curColor(){return state.active[state.turn];}
+    function movableList(col,d){const a=[];state.pawns[col].forEach((s,i)=>{if((s===-1&&d===6)||(s>=0&&s+d<=56))a.push(i);});return a;}
+
+    function addXp(pts) {
+      profile.xp += pts;
+      while (profile.xp >= 180) {
+        profile.xp -= 180;
+        profile.level += 1;
+        toast('🎉 Level Up! You reached Level ' + profile.level);
+      }
+    }
+
+    function render(){
+      const cur=curColor(), mov=state.phase==='MOVE'?movableList(cur,state.dice):[];
+      const cellGroups={};
+      COLORS.forEach(col=>{
+        const st=state.seats[col], pod=document.getElementById(`pod-${col}`);
+        pod.classList.toggle('inactive-seat',!st.active);
+        pod.classList.toggle('active-turn',st.active&&col===cur&&state.phase!=='OVER');
+        document.getElementById(`name-${col}`).textContent=st.name+(st.cpu?' 🤖':'');
+        document.getElementById(`status-${col}`).textContent=!st.active?'':col===cur?(state.phase==='ROLL'?'Roll Dice!':`Move (${state.dice})`):'Waiting...';
+        for(let i=0;i<4;i++){
+          const el=pawnEls[col][i];
+          if(!st.active){el.style.display='none';continue;}
+          el.style.display='grid';
+          const stepVal=state.pawns[col][i];
+          const [r,c]=getPos(col,stepVal,i);
+          el.classList.toggle('movable',col===cur&&mov.includes(i));
+          if(stepVal>=0&&stepVal<=55){
+            const gk=`${r},${c}`;
+            if(!cellGroups[gk])cellGroups[gk]=[];
+            cellGroups[gk].push({el,r,c,isCur:col===cur});
+          } else {
+            el.style.left=`${((c+.5)/15)*100}%`;
+            el.style.top=`${((r+.5)/15)*100}%`;
+            el.style.transform='translate(-50%,-62%) scale(1)';
+            el.style.zIndex=col===cur?'15':'10';
+          }
+        }
+      });
+
+      const clusterOffsets=[[-0.17,-0.13],[0.17,-0.13],[-0.17,0.15],[0.17,0.15]];
+      Object.values(cellGroups).forEach(grp=>{
+        if(grp.length===1){
+          const {el,r,c,isCur}=grp[0];
+          el.style.left=`${((c+.5)/15)*100}%`;
+          el.style.top=`${((r+.5)/15)*100}%`;
+          el.style.transform='translate(-50%,-62%) scale(1)';
+          el.style.zIndex=isCur?'15':'11';
+        } else {
+          grp.forEach((item,idx)=>{
+            const [dx,dy]=clusterOffsets[idx%clusterOffsets.length];
+            item.el.style.left=`${((item.c+.5+dx)/15)*100}%`;
+            item.el.style.top=`${((item.r+.5+dy)/15)*100}%`;
+            item.el.style.transform='translate(-50%,-62%) scale(0.76)';
+            item.el.style.zIndex=item.isCur?'18':'12';
+          });
+        }
+      });
+
+      try{if(state.phase!=='OVER')localStorage.setItem('ludo_save',JSON.stringify(state));}catch{}
+      if(state.phase!=='OVER'&&state.seats[cur].cpu&&!busy){
+        setTimeout(()=>{
+          if(!state||curColor()!==cur||busy)return;
+          if(state.phase==='ROLL')rollDice(cur,true);
+          else{const m=movableList(cur,state.dice);if(m.length)movePawn(cur,m[0],true);}
+        },550);
+      }
+    }
+
+    function rollDice(col,cpu=false){
+      if(!state||busy||state.phase!=='ROLL'||col!==curColor()||(state.seats[col].cpu&&!cpu))return;
+      busy=true;
+      const val=Math.floor(Math.random()*6)+1, rot={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]}[val];
+      const cb=document.getElementById(`cube-${col}`), st=performance.now();
+      for(let i=0;i<4;i++)tone(240+i*60,'triangle',.05,.12,i*.05);
+      (function anim(now){
+        const t=Math.min(1,(now-st)/450), e=1-Math.pow(1-t,3);
+        cb.style.transform=`rotateX(${(1-e)*720+rot[0]}deg) rotateY(${(1-e)*540+rot[1]}deg)`;
+        if(t<1)requestAnimationFrame(anim);
+        else{
+          state.dice=val;
+          if(val===6){[523,659,784,1046].forEach((f,i)=>tone(f,'triangle',.13,.16,i*.06));state.sixes++;if(state.sixes===3){toast('Three 6s in a row! Turn skipped');busy=false;nextTurn();return;}}
+          else state.sixes=0;
+          const m=movableList(col,val);
+          if(!m.length){busy=false;setTimeout(nextTurn,400);}
+          else if(m.length===1&&!state.seats[col].cpu){state.phase='MOVE';busy=false;movePawn(col,m[0]);}
+          else{state.phase='MOVE';busy=false;render();}
+        }
+      })(st);
+    }
+
+    function nextTurn(){state.sixes=0;state.phase='ROLL';state.turn=(state.turn+1)%state.active.length;render();}
+
+    function movePawn(col,idx,cpu=false){
+      if(!state||busy||state.phase!=='MOVE'||col!==curColor()||(state.seats[col].cpu&&!cpu))return;
+      if(!movableList(col,state.dice).includes(idx))return;
+      busy=true;
+      const curS=state.pawns[col][idx], tgt=curS===-1?0:curS+state.dice;
+      const pts=[getPos(col,curS,idx)];
+      if(curS===-1)pts.push(getPos(col,0,idx));
+      else for(let s=curS+1;s<=tgt;s++)pts.push(getPos(col,s,idx));
+      const el=pawnEls[col][idx]; el.classList.remove('movable');
+      let seg=0;
+      (function step(){
+        if(seg>=pts.length-1){
+          state.pawns[col][idx]=tgt;
+          let bonus=state.dice===6;
+          if(tgt===56){
+            bonus=true;
+            const homeDoneCount=state.pawns[col].filter(s=>s===56).length;
+            playTokenHomeSound();
+            triggerBoardBurst(7, 7, PAWN_PALETTE[col].main, ['⭐','✨','🌟','🎉','💫']);
+            toast(`🎉 Token Safe at Home! (${homeDoneCount}/4)`);
+            if(col===USER_COLOR){profile.captured++;profile.rating+=15;addXp(20);saveProfile();}
+          }
+
+          /* Check Capture & Trigger Distinct Capture Sound + Spiral-Arc Return Flight */
+          const capturedList=[];
+          if(tgt>=0&&tgt<=50){
+            const g=(OFFSET[col]+tgt)%52;
+            if(SAFE.has(g)){
+              if(!state.seats[col].cpu)toast('⭐ Safe Star Zone!');
+            } else {
+              const [capR, capC]=TRACK[g];
+              state.active.forEach(op=>{if(op!==col)state.pawns[op].forEach((os,oi)=>{if(os>=0&&os<=50&&(OFFSET[op]+os)%52===g){
+                capturedList.push({op, oi, capR, capC});
+              }});});
+            }
+          }
+
+          if(capturedList.length>0){
+            bonus=true;
+            playCaptureSound();
+            const first=capturedList[0];
+            triggerBoardBurst(first.capR, first.capC, '#ef4444', ['💥','⚡','🔥','💫','✨']);
+            toast('💥 Token Captured! Flying back to base!');
+            if(col===USER_COLOR){profile.killed+=capturedList.length;profile.rating+=25*capturedList.length;addXp(25*capturedList.length);saveProfile();}
+
+            let pending=capturedList.length;
+            capturedList.forEach(({op, oi, capR, capC})=>{
+              animateCapturedReturn(op, oi, capR, capC, ()=>{
+                state.pawns[op][oi]=-1;
+                pending--;
+                if(pending===0){
+                  busy=false;
+                  state.phase='ROLL';
+                  render();
+                }
+              });
+            });
+            return;
+          }
+
+          if(state.pawns[col].every(s=>s===56)){
+            state.phase='OVER';try{localStorage.removeItem('ludo_save');}catch{}busy=false;
+            render();
+            profile.played++;
+            const isUserWin=(col===USER_COLOR);
+            if(isUserWin){
+              profile.won++;profile.streak++;profile.tourney++;profile.coins+=500;profile.rating+=100;addXp(50);
+            } else {
+              profile.lost++;profile.streak=0;profile.rating=Math.max(0,profile.rating-10);addXp(10);
+            }
+            saveProfile();
+            setTimeout(()=>showChampionshipVictory(state.seats[col].name, isUserWin), 320);
+            return;
+          }
+          busy=false;
+          if(bonus){state.phase='ROLL';render();}else nextTurn();
+          return;
+        }
+        const [r1,c1]=pts[seg],[r2,c2]=pts[seg+1],st=performance.now();tone(440+seg*30,'sine',.06,.13);
+        (function f(now){
+          const t=Math.min(1,(now-st)/110),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+          el.style.left=`${((c1+(c2-c1)*e+.5)/15)*100}%`; el.style.top=`${((r1+(r2-r1)*e+.5)/15)*100}%`;
+          if(t<1)requestAnimationFrame(f);else{seg++;step();}
+        })(st);
+      })();
+    }
+
+    function begin(seats,label){
+      const pawns={};COLORS.forEach(c=>pawns[c]=[-1,-1,-1,-1]);
+      state={seats,active:COLORS.filter(c=>seats[c].active),turn:0,dice:6,phase:'ROLL',sixes:0,pawns,label};
+      document.getElementById('room-label').textContent=label;
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      render();
+    }
+    function goHome(){document.getElementById('game-screen').classList.add('hidden');document.getElementById('home-screen').classList.remove('hidden');checkSave();}
+    function checkSave(){try{document.getElementById('resume-btn').classList.toggle('hidden',!localStorage.getItem('ludo_save'));}catch{}}
+    checkSave(); syncProfileUI();
+    firebaseAuth.onAuthStateChanged(async (user) => {
+      if (user) {
+        const key = 'firebase:' + user.uid;
+        if (accountStore.currentKey !== key || !accountStore.users[key]) {
+          await applyFirebaseUser(user, user.displayName || '');
+        }
+      }
+    });
+    handleGoogleRedirectResult();
+
+    function resumeGame(){try{const s=localStorage.getItem('ludo_save');if(s){state=JSON.parse(s);document.getElementById('room-label').textContent=state.label;document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();}}catch{}}
+    function startOnline(){begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Riya (Online)'},blue:{active:false,cpu:true,name:'Blue'}},'ONLINE 1v1');}
+    function openCpu(){
+      showModal(`<div class="modal-title">🤖 COMPUTER MATCH</div><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Computer'},blue:{active:false,cpu:true,name:'Blue'}},'VS COMPUTER')">1 vs 1 (${profile.name} vs CPU)</button><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:true,cpu:true,name:'CPU Green'},yellow:{active:true,cpu:true,name:'CPU Yellow'},blue:{active:true,cpu:true,name:'CPU Blue'}},'4P VS CPU')">1 vs 3 (4 Players)</button>`);
+    }
+    let passCfg={red:'HUMAN',green:'HUMAN',yellow:'CPU',blue:'OFF'};
+    function openPass(){
+      showModal(`<div class="modal-title">👨‍👩‍👧‍👦 OFFLINE (1–4 PLAYERS)</div>${COLORS.map(c=>`<div class="seat-row"><strong style="color:${PAWN_PALETTE[c].main};text-transform:uppercase">${c}</strong><button class="icon-btn" onclick="passCfg['${c}']=passCfg['${c}']==='HUMAN'?'CPU':passCfg['${c}']==='CPU'?'OFF':'HUMAN';openPass()">${passCfg[c]}</button></div>`).join('')}<button class="btn-gold" onclick="startPass()">▶️ Start Game</button>`);
+    }
+    function startPass(){
+      const act=COLORS.filter(c=>passCfg[c]!=='OFF');
+      if(act.length<2){toast('Keep at least 2 seats active!');return;}
+      const seats={};COLORS.forEach(c=>seats[c]={active:passCfg[c]!=='OFF',cpu:passCfg[c]==='CPU',name:c===USER_COLOR?profile.name:c.toUpperCase()});
+      closeModal();begin(seats,`OFFLINE ${act.length}P`);
+    }
+    function openFriends(){
+      const code=Math.random().toString(36).substring(2,8).toUpperCase();
+      showModal(`<div class="modal-title">🤝 Team Code Room</div><div class="code-box">${code}</div><button class="btn-gold" onclick="try{navigator.clipboard.writeText('${code}')}catch{};closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:true,cpu:true,name:'Friend 2'},yellow:{active:true,cpu:true,name:'Friend 3'},blue:{active:false,cpu:true,name:'Friend 4'}},'CODE: ${code}')">📋 Copy Code & Start</button><input class="room-input" id="jcode" maxlength="6" placeholder="Enter friend's team code"/><button class="btn-gold" onclick="const v=document.getElementById('jcode').value.trim().toUpperCase();if(v.length<4){toast('Enter a valid code');return;}closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Host'},blue:{active:false,cpu:true,name:'Blue'}},'CODE: '+v)">🚀 Join Room</button>`);
+    }
+    function openRules(){
+      showModal(`<div class="modal-title">📜 Ludo Game Rules</div><p style="font-size:13px;line-height:1.6">• Roll a 6 to move a token out of your yard and get a bonus roll.<br>• All 8 Star tiles on the board are Safe Zones—tokens gathered on any Star cannot be captured.<br>• Capture an opponent's token on a non-star tile to send it flying back to its base and earn a bonus roll.<br>• Get all 4 tokens to the center Home triangle to win!</p><button class="btn-gold" onclick="closeModal()">Got It</button>`);
+    }
+    function spinWheel(){const w=[250,500,1000][Math.floor(Math.random()*3)];profile.coins+=w;saveProfile();toast(`🎡 +${w} Coins!`);}
+    function toggleVoice(b){b.classList.toggle('active');toast(b.classList.contains('active')?'🎙️ Voice Chat ON!':'🎙️ Voice Chat OFF');}
+    function toggleSound(){soundOn=!soundOn;document.getElementById('sound-btn').textContent=soundOn?'🔊':'🔇';document.getElementById('game-sound-btn').textContent=soundOn?'🔊':'🔇';}
+    function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;return;}showModal(`<div class="modal-title">📲 Install App</div><p style="font-size:13px;line-height:1.6">Tap the <b>⋮ menu</b> in the top-right corner of Chrome and select <b>Add to Home screen</b> or <b>Install app</b>.</p><button class="btn-gold" onclick="closeModal()">OK</button>`);}
+    function shareGame(){if(navigator.share){navigator.share({title:'Ludo King — '+profile.name,url:location.href}).catch(()=>{});return;}try{navigator.clipboard.writeText(location.href);}catch{}toast('🔗 Share link copied!');}
+  </script>
+</body>
+</html>
