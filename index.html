@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b2e6e" />
   <title>Ludo King — Classic Edition</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root { --blue:#0088ee; --red:#ee1c25; --green:#009933; --yellow:#ffd500; }
     * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-tap-highlight-color:transparent; font-family:system-ui,-apple-system,sans-serif; }
@@ -46,59 +47,12 @@
     .voice-pill.active { border-color:#22c55e; background:rgba(20,83,45,.92); }
     .pods-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
     .player-pod { flex:1; max-width:175px; height:54px; background:rgba(6,24,64,.9); border:2px solid rgba(255,255,255,.22); border-radius:14px; padding:4px 8px; display:flex; align-items:center; justify-content:space-between; }
-    .player-pod.inactive-seat { opacity:.35; pointer-events:none; }
-    .player-pod.active-turn { border-color:#ffe66d; box-shadow:0 0 15px rgba(255,215,0,.65); background:rgba(16,48,118,.96); }
-    /* Friends 1v1 layout only: opponent above, local player below. */
-    body.friends-mode .pods-row { display:flex; justify-content:center; gap:0; width:100%; }
-    body.friends-mode .player-pod { flex:1 1 100%; width:100%; max-width:none; height:60px; padding:5px 12px; border-radius:16px; }
-    body.friends-mode .player-pod.friends-hidden-seat { display:none !important; }
-    /* Friends Mode: one shared dice dock stays at the bottom on every device. */
-    body.friends-mode #game-screen { position:relative; gap:7px; }
-    body.friends-mode .player-pod { position:relative; }
-    body.friends-mode .friends-dice-dock {
-      width:54px; height:54px; min-height:54px; flex:0 0 54px;
-      align-self:center; display:grid; place-items:center;
-      border-radius:50%; background:rgba(2,10,30,.96);
-      border:2px solid #ffe66d; box-shadow:0 0 14px rgba(255,215,0,.45);
-      z-index:40; margin:2px auto;
-    }
-    body.friends-mode .friends-dice-dock .dice-pocket {
-      position:static; width:48px; height:48px; border-radius:50%;
-      border:0; background:transparent; opacity:1; pointer-events:auto;
-      transform:none;
-    }
-    body.friends-mode .friends-dice-dock .dice-riser {
-      width:34px; height:34px; transform:translateY(0) scale(1); opacity:1;
-    }
-    /* The active dice is moved out of its player pod into the shared dock.
-       Keep its cube visible and tappable after reparenting. */
-    body.friends-mode .friends-dice-dock .dice-pocket { cursor:pointer; pointer-events:auto; }
-    body.friends-mode .friends-dice-dock .dice-pocket .dice-riser {
-      width:34px; height:34px;
-      transform:translateY(0) scale(1) !important; opacity:1 !important;
-      visibility:visible !important;
-    }
-    body.friends-mode .friends-dice-dock .dice-pocket .cube-3d,
-    body.friends-mode .friends-dice-dock .dice-pocket .cube-face {
-      visibility:visible !important; opacity:1 !important;
-    }
-    body.friends-mode .friends-dice-dock .dice-pocket[style*="display: grid"] {
-      display:grid !important;
-    }
-    body.friends-mode .player-pod .dice-pocket { display:none !important; }
-    body.friends-mode #game-screen { gap:7px; }
-    body.friends-mode .board-wrap > #board-grid,
-    body.friends-mode .board-wrap > .yard-box,
-    body.friends-mode .board-wrap > .center-home,
-    body.friends-mode .board-wrap > #fx-layer,
-    body.friends-mode .board-wrap > #pawn-layer {
-      transform:rotate(90deg);
-      transform-origin:50% 50%;
-    }
-    body.friends-mode .pawn-unit.movable .pawn-ring { animation:none; transform:scale(1.1); }
-    .pod-name { font-size:12px; font-weight:800; }
+    .player-pod.inactive-seat { opacity:.28; pointer-events:none; }
+    .player-pod.my-seat { border-color:rgba(56,189,248,.65); }
+    .player-pod.active-turn { border-color:#ffe66d; box-shadow:0 0 15px rgba(255,215,0,.75); background:rgba(16,48,118,.96); }
+    .pod-name { font-size:11.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:105px; }
     .pod-status { font-size:10px; font-weight:700; color:#fde047; }
-    .dice-pocket { width:44px; height:44px; border-radius:11px; background:rgba(2,10,30,.75); border:1.5px solid rgba(255,255,255,.25); position:relative; overflow:hidden; display:grid; place-items:center; perspective:260px; cursor:pointer; }
+    .dice-pocket { width:44px; height:44px; border-radius:11px; background:rgba(2,10,30,.75); border:1.5px solid rgba(255,255,255,.25); position:relative; overflow:hidden; display:grid; place-items:center; perspective:260px; cursor:pointer; flex-shrink:0; }
     .dice-riser { width:32px; height:32px; transform:translateY(125%) scale(.7); opacity:0; transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s ease; transform-style:preserve-3d; }
     .player-pod.active-turn .dice-riser { transform:translateY(0%) scale(1); opacity:1; }
     .cube-3d { width:100%; height:100%; position:relative; transform-style:preserve-3d; }
@@ -182,7 +136,7 @@
         linear-gradient(-45deg, transparent 49.1%, rgba(30,41,59,.55) 49.5%, rgba(30,41,59,.55) 50.5%, transparent 50.9%);
     }
 
-    /* Board Effects Layer (Home Entry Burst & Capture Impact Shockwave) */
+    /* Board Effects Layer */
     #fx-layer { position:absolute; inset:0; pointer-events:none; z-index:25; overflow:hidden; }
     .home-spark {
       position:absolute;
@@ -228,7 +182,7 @@
     .emoji-bar { display:flex; justify-content:center; gap:8px; }
     .emoji-btn { background:rgba(6,24,64,.88); border:1.5px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
 
-    /* ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE (Fireworks + Rising Balloons + Flying Icons) */
+    /* ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE */
     #victory-stage {
       position:fixed;
       inset:0;
@@ -254,7 +208,6 @@
     }
     @keyframes rotateRays { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
 
-    /* Rising Glossy Balloons */
     .cel-balloon {
       position:absolute;
       bottom:-90px;
@@ -291,7 +244,6 @@
       100% { transform:translateY(-118vh) translateX(calc(var(--sway) * -0.7)) rotate(-4deg); opacity:0.9; }
     }
 
-    /* 4 Types of Flying & Swirling Celebration Icons (Crowns, Trophies, Shooting Stars, Poppers) */
     .cel-flyer {
       position:absolute;
       font-size:28px;
@@ -438,6 +390,32 @@
     .saved-acc-card { display:flex; align-items:center; justify-content:space-between; background:rgba(15,45,105,.85); border:1.5px solid #60a5fa; border-radius:10px; padding:7px 10px; margin-bottom:6px; cursor:pointer; }
     .saved-acc-card:active { transform:scale(.98); }
 
+    /* Live Friends Lobby Cards */
+    .room-status-pill {
+      background:rgba(4,16,44,.75);
+      border:1.5px solid #38bdf8;
+      border-radius:10px;
+      padding:7px 10px;
+      font-size:11.5px;
+      font-weight:800;
+      color:#bae6fd;
+      text-align:center;
+      margin:6px 0;
+    }
+    .lobby-slots { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
+    .lobby-slot {
+      background:rgba(4,16,44,.72);
+      border:1.5px solid rgba(255,255,255,.22);
+      border-radius:10px;
+      padding:6px 8px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:11px;
+    }
+    .lobby-slot.filled { border-color:#fde047; background:rgba(15,45,105,.9); }
+    .slot-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; border:1.5px solid #fff; }
+
     /* Ad Banner Slot */
     .ad-banner-box { width:100%; min-height:54px; margin-top:6px; background:rgba(5,20,56,.85); border:1.5px dashed rgba(255,215,0,.5); border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; padding:2px; }
     .ad-placeholder { font-size:11px; color:#fde047; opacity:.85; font-weight:700; }
@@ -448,8 +426,10 @@
     .modal-title { font-size:18px; font-weight:900; text-align:center; color:#ffe66d; margin-bottom:10px; }
     .seat-row { display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,.3); border-radius:10px; padding:7px 10px; margin-bottom:7px; }
     .btn-gold { width:100%; background:linear-gradient(180deg,#ffe66d,#f59e0b); border:2px solid #fff; border-radius:12px; padding:10px; font-size:14px; font-weight:900; color:#3b1700; cursor:pointer; margin-top:8px; }
-    .code-box { background:rgba(0,0,0,.4); border:2px dashed #ffe66d; border-radius:12px; padding:10px; text-align:center; font-size:20px; font-weight:900; letter-spacing:2px; color:#ffe66d; margin:8px 0; }
-    input.room-input { width:100%; padding:9px 12px; border-radius:10px; border:2px solid #ffd166; font-size:14px; font-weight:700; text-align:center; margin-top:6px; color:#0f172a; }
+    .btn-green { width:100%; background:linear-gradient(180deg,#4ade80,#16a34a); border:2px solid #fff; border-radius:12px; padding:10px; font-size:14px; font-weight:900; color:#fff; cursor:pointer; margin-top:8px; }
+    .btn-blue { width:100%; background:linear-gradient(180deg,#38bdf8,#1d4ed8); border:2px solid #fff; border-radius:12px; padding:9px; font-size:13px; font-weight:900; color:#fff; cursor:pointer; margin-top:6px; }
+    .code-box { background:rgba(0,0,0,.45); border:2px dashed #ffe66d; border-radius:12px; padding:8px; text-align:center; font-size:24px; font-weight:900; letter-spacing:4px; color:#ffe66d; margin:6px 0; }
+    input.room-input { width:100%; padding:10px 12px; border-radius:10px; border:2px solid #ffd166; font-size:15px; font-weight:800; text-align:center; margin-top:6px; color:#0f172a; }
     .field-lbl { font-size:12px; font-weight:700; color:#fde047; margin-top:8px; display:block; }
   </style>
 </head>
@@ -494,12 +474,12 @@
         <div class="mode-card" onclick="startOnline()">
           <div class="mode-icon">🌐</div>
           <div class="mode-title">ONLINE</div>
-          <div class="mode-sub">Quick Online Match</div>
+          <div class="mode-sub">Quick 1v1 Match</div>
         </div>
         <div class="mode-card" onclick="openFriends()">
           <div class="mode-icon">🤝</div>
           <div class="mode-title">FRIENDS</div>
-          <div class="mode-sub">Play with Team Code</div>
+          <div class="mode-sub">2–4 Friends Room Code</div>
         </div>
         <div class="mode-card" onclick="openCpu()">
           <div class="mode-icon">🤖</div>
@@ -509,7 +489,7 @@
         <div class="mode-card" onclick="openPass()">
           <div class="mode-icon">👨‍👩‍👧‍👦</div>
           <div class="mode-title">PASS N PLAY</div>
-          <div class="mode-sub">1–4 Players Offline</div>
+          <div class="mode-sub">2–4 Players Offline</div>
         </div>
       </div>
 
@@ -558,11 +538,11 @@
         </div>
       </div>
       <div class="emoji-bar">
-        <button class="emoji-btn" onclick="toast(profile.name+': 👍')">👍</button>
-        <button class="emoji-btn" onclick="toast(profile.name+': 😂')">😂</button>
-        <button class="emoji-btn" onclick="toast(profile.name+': 🔥')">🔥</button>
-        <button class="emoji-btn" onclick="toast(profile.name+': 😱')">😱</button>
-        <button class="emoji-btn" onclick="toast(profile.name+': Six! 🎲')">🎲</button>
+        <button class="emoji-btn" onclick="sendChatEmoji('👍')">👍</button>
+        <button class="emoji-btn" onclick="sendChatEmoji('😂')">😂</button>
+        <button class="emoji-btn" onclick="sendChatEmoji('🔥')">🔥</button>
+        <button class="emoji-btn" onclick="sendChatEmoji('😱')">😱</button>
+        <button class="emoji-btn" onclick="sendChatEmoji('Six! 🎲')">🎲</button>
       </div>
     </div>
 
@@ -573,7 +553,7 @@
     <!-- ========== END AD CODE ========== -->
   </div>
 
-  <!-- ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE (Fireworks + Balloons + Flying Icons) -->
+  <!-- ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE -->
   <div id="victory-stage" class="hidden">
     <div class="victory-rays"></div>
     <canvas id="victory-canvas"></canvas>
@@ -655,9 +635,6 @@
             <span style="background:#fff;color:#1877f2;border-radius:4px;padding:0 6px;font-weight:900;">f</span>
             <span id="txt-fb">Login with Facebook</span>
           </button>
-          <button class="white-auth-btn" style="width:100%;margin:7px 0;background:#fff;color:#1f2937" onclick="loginWithGoogle()">
-            <span style="color:#4285f4;font-weight:900">G</span> Continue with Google
-          </button>
           <div class="gp-row">
             <button class="white-auth-btn" onclick="openEmailLogin()">
               <span style="color:#ea4335;font-weight:900;">✉️</span> <span id="txt-email">Email ID Login</span>
@@ -674,306 +651,11 @@
     </div>
   </div>
 
-  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this)handleModalBackdropClick()">
     <div class="modal-card" id="modal-content"></div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-    // Firebase Authentication configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyC6x93joeBC6OjnuuzUPIIOWNC5yMSOF9Q",
-      authDomain: "ludo-king-186cf.firebaseapp.com",
-      databaseURL: "https://ludo-king-186cf-default-rtdb.firebaseio.com",
-      projectId: "ludo-king-186cf",
-      storageBucket: "ludo-king-186cf.firebasestorage.app",
-      messagingSenderId: "424379051188",
-      appId: "1:424379051188:web:f9b18dfccb20708fba3be1",
-      measurementId: "G-GS0J9DHHEC"
-    };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const firebaseAuth = firebase.auth();
-    const realtimeDb = firebase.database();
-    let teamRoomId = null, teamRoomRef = null, teamRoomListener = null;
-    let teamPlayerColor = null, applyingRemoteState = false;
-
-    function publishRoomState() {
-      if (!teamRoomRef || applyingRemoteState || !state) return;
-      // Never overwrite room membership / seat identity from a possibly stale
-      // client snapshot. Only publish gameplay fields; names, UIDs and colors
-      // remain owned by /players and /game/seats.
-      const gameUpdate = {
-        active: Array.isArray(state.active) ? state.active.slice() : [],
-        turn: Number(state.turn) || 0,
-        dice: Number(state.dice) || 0,
-        phase: state.phase || 'ROLL',
-        sixes: Number(state.sixes) || 0,
-        pawns: JSON.parse(JSON.stringify(state.pawns || {}))
-      };
-      teamRoomRef.child('game').update(gameUpdate)
-        .catch(err => toast('⚠️ Sync error: ' + err.message));
-    }
-    function roomCode() { return String(Math.floor(10000000 + Math.random()*90000000)); }
-    function teamLobbyHtml(room) {
-      const players = room.players || {};
-      const colors = ['red','green','yellow','blue'];
-      const labels = {red:'🔴 Red',green:'🟢 Green',yellow:'🟡 Yellow',blue:'🔵 Blue'};
-      const slots = colors.map(c => {
-        const pl = players[c];
-        return `<div class="seat-row" style="min-height:56px;border:1px solid ${pl?'#facc15':'#64748b'};background:${pl?'rgba(30,64,175,.75)':'rgba(0,0,0,.22)'}">
-          <div style="display:flex;align-items:center;gap:9px"><div style="width:34px;height:34px;border-radius:50%;background:${pl?'#facc15':'#334155'};display:grid;place-items:center;font-size:18px">${pl?'👤':'+'}</div><div><b style="text-transform:capitalize">${pl ? (pl.name||c) : 'Waiting for player'}</b><div style="font-size:10px;color:#cbd5e1">${labels[c]} ${pl && pl.uid===room.hostUid?'• HOST':''}</div></div></div>
-          <span style="font-size:11px;color:${pl?'#86efac':'#94a3b8'}">${pl?'READY':'INVITE'}</span></div>`;
-      }).join('');
-      const count = Object.keys(players).length;
-      const isHost = firebaseAuth.currentUser && firebaseAuth.currentUser.uid === room.hostUid;
-      return `<div class="modal-title">🤝 TEAM LOBBY</div>
-        <div style="text-align:center;font-size:12px;margin:2px 0 4px">Share this Room Code with your friends</div>
-        <div class="code-box" style="font-size:29px;letter-spacing:4px">${room.code}</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
-          <button class="btn-gold" style="margin-top:0" onclick="copyTeamCode()">📋 Copy Code</button>
-          <button class="btn-gold" style="margin-top:0" onclick="shareTeamCode()">🔗 Share</button>
-        </div>
-        <div style="font-size:12px;text-align:center;color:#fde047;font-weight:800;margin:12px 0 6px">PLAYERS ${count}/4</div>
-        ${slots}
-        ${isHost ? `<button class="btn-gold" onclick="startTeamGame()" ${count<2?'disabled style="opacity:.5"':''}>▶ START GAME (${count} PLAYERS)</button>` : `<p style="text-align:center;font-size:12px;color:#fde047;margin-top:10px">Waiting for host to start the game...</p>`}
-        <button class="btn-gold" style="background:linear-gradient(180deg,#64748b,#334155);color:white" onclick="leaveTeamLobby()">✖ Leave Lobby</button>`;
-    }
-    function refreshTeamLobby(room) {
-      if (!room || room.status === 'playing') return;
-      showModal(teamLobbyHtml(room));
-    }
-    function copyTeamCode() {
-      const code=teamRoomId||'';
-      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(()=>toast('Room code copied')).catch(()=>toast('Room Code: '+code));
-      else toast('Room Code: '+code);
-    }
-    function shareTeamCode() {
-      const code=teamRoomId||'';
-      const msg=`Join my Ludo King team! Room Code: ${code}`;
-      if(navigator.share) navigator.share({title:'Ludo King Team',text:msg,url:location.href}).catch(()=>{});
-      else copyTeamCode();
-    }
-    function leaveTeamLobby() {
-      if(teamRoomRef && teamRoomListener) teamRoomRef.off('value',teamRoomListener);
-      teamRoomId=null;teamRoomRef=null;teamRoomListener=null;teamPlayerColor=null;
-      closeModal();toast('You left the team lobby.');
-    }
-    function startTeamGame() {
-      const signedInUser = firebaseAuth.currentUser;
-      if(!teamRoomRef || !signedInUser || teamPlayerColor!=='red'){toast('Only the host can start the game.');return;}
-      teamRoomRef.once('value').then(snap=>{
-        const room=snap.val(); if(!room){toast('Room not found.');return;}
-        if(room.hostUid !== signedInUser.uid || !room.players || !room.players.red || room.players.red.uid !== signedInUser.uid){toast('Host identity does not match this room. Please rejoin.');return;}
-        const seatColors=['red','green','yellow','blue'];
-        // One Firebase UID may own only one seat; discard duplicate/stale entries.
-        const seenUids=new Set();
-        const active=seatColors.filter(c=>{
-          const pl=room.players && room.players[c];
-          if(!pl || !pl.uid || seenUids.has(pl.uid)) return false;
-          seenUids.add(pl.uid); return true;
-        });
-        if(active.length<2){toast('At least 2 different players are needed.');return;}
-        room.game.seats={};
-        seatColors.forEach(c=>{
-          const pl=active.includes(c)?room.players[c]:null;
-          room.game.seats[c]={active:!!pl,cpu:false,name:pl?(pl.name||c.toUpperCase()):c.toUpperCase(),uid:pl?pl.uid:''};
-        });
-        room.game.active=active;
-        room.game.turn=0; room.game.phase='ROLL'; room.game.sixes=0;
-        room.game.pawns=room.game.pawns || {};
-        ['red','green','yellow','blue'].forEach(c=>{ if(!Array.isArray(room.game.pawns[c])) room.game.pawns[c]=[-1,-1,-1,-1]; });
-        room.status='playing';
-        return teamRoomRef.set(room).then(()=>{state=room.game;document.body.classList.add('friends-mode');closeModal();document.getElementById('room-label').textContent='TEAM CODE: '+teamRoomId;document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();});
-      }).catch(err=>toast('Start failed: '+err.message));
-    }
-    function animateFriendsDice(col, val){
-      const cb=document.getElementById(`cube-${col}`);
-      const rot={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]}[Number(val)];
-      if(!cb || !rot) return;
-      const start=performance.now();
-      (function anim(now){
-        const t=Math.min(1,(now-start)/450),e=1-Math.pow(1-t,3);
-        cb.style.transform=`rotateX(${(1-e)*720+rot[0]}deg) rotateY(${(1-e)*540+rot[1]}deg)`;
-        if(t<1) requestAnimationFrame(anim);
-      })(start);
-    }
-
-    function listenToRoom(code) {
-      if (teamRoomRef && teamRoomListener) teamRoomRef.off('value', teamRoomListener);
-      teamRoomId = code;
-      teamRoomRef = realtimeDb.ref('rooms/' + code);
-      teamRoomListener = snap => {
-        const room = snap.val();
-        if (!room) { toast('Room was closed or not found.'); return; }
-        if (room.status !== 'playing') { refreshTeamLobby(room); return; }
-        if (!room.game || applyingRemoteState) return;
-        // Reconfirm this device's permanent seat from the room membership.
-        // This prevents a stale/local seat value from making both devices render
-        // the same player's controls or pawn ownership.
-        const signedUid = firebaseAuth.currentUser && firebaseAuth.currentUser.uid;
-        if (!signedUid || !room.players) { toast('Please sign in again to verify your room seat.'); return; }
-        const ownSeats = Object.keys(room.players).filter(c => room.players[c] && room.players[c].uid === signedUid);
-        if (ownSeats.length !== 1) { toast('Your account does not have exactly one seat in this room. Leave and rejoin.'); return; }
-        const ownSeat = ownSeats[0];
-        const ownGameSeat = room.game.seats && room.game.seats[ownSeat];
-        if (!ownGameSeat || ownGameSeat.uid !== signedUid || ownGameSeat.name !== room.players[ownSeat].name) {
-          toast('Room player identity is inconsistent. Please create a new room and rejoin.'); return;
-        }
-        teamPlayerColor = ownSeat;
-        // Every occupied color must map to the same UID/name in both room indexes.
-        for (const color of Object.keys(room.players)) {
-          const member = room.players[color], gameSeat = room.game.seats && room.game.seats[color];
-          if (!member || !gameSeat || member.uid !== gameSeat.uid || member.name !== gameSeat.name) {
-            toast('Room seats are mismatched. Please create a new room.'); return;
-          }
-        }
-        const previousGame = state;
-        const incomingGame = room.game;
-        const remoteRollStarted =
-          incomingGame.phase === 'MOVE' &&
-          (!previousGame || previousGame.phase !== 'MOVE' || previousGame.dice !== incomingGame.dice);
-        const rollingColor = incomingGame.active && incomingGame.active[incomingGame.turn];
-        applyingRemoteState = true;
-        state = JSON.parse(JSON.stringify(incomingGame));
-        document.body.classList.add('friends-mode');
-        document.getElementById('room-label').textContent = 'TEAM CODE: ' + code;
-        document.getElementById('home-screen').classList.add('hidden');
-        document.getElementById('game-screen').classList.remove('hidden');
-        closeModal(); busy = false; render();
-        if (remoteRollStarted && rollingColor) {
-          requestAnimationFrame(() => animateFriendsDice(rollingColor, incomingGame.dice));
-        }
-        applyingRemoteState = false;
-      };
-      teamRoomRef.on('value', teamRoomListener);
-    }
-    async function waitForFirebaseUser() {
-      if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
-      return await new Promise((resolve, reject) => {
-        let settled = false;
-        const finish = (user) => {
-          if (settled) return;
-          settled = true; clearTimeout(timer); unsubscribe();
-          if (user) resolve(user); else reject(new Error('You are not signed in. Open Profile & Login and sign in first.'));
-        };
-        const unsubscribe = firebaseAuth.onAuthStateChanged(finish, reject);
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true; unsubscribe(); reject(new Error('Firebase login is still loading. Please wait a moment and try again.'));
-        }, 8000);
-      });
-    }
-    async function createTeamRoom() {
-      let user;
-      try { user = await waitForFirebaseUser(); }
-      catch (err) { toast('⚠️ ' + err.message); openEmailLogin(); return; }
-      const pawns = {}; COLORS.forEach(c => pawns[c]=[-1,-1,-1,-1]);
-      const hostName = (profile && profile.uid === user.uid && profile.name) || user.displayName || (user.email || 'Player').split('@')[0];
-      for (let attempt=0; attempt<5; attempt++) {
-        const code = roomCode();
-        const seats = {red:{active:true,cpu:false,name:hostName,uid:user.uid},green:{active:false,cpu:false,name:'',uid:''},yellow:{active:false,cpu:false,name:'',uid:''},blue:{active:false,cpu:false,name:'',uid:''}};
-        const game = {seats,active:['red'],turn:0,dice:6,phase:'ROLL',sixes:0,pawns,label:'TEAM CODE: '+code};
-        const room={code,hostUid:user.uid,status:'waiting',createdAt:firebase.database.ServerValue.TIMESTAMP,players:{red:{uid:user.uid,name:hostName,color:'red'}},game};
-        try {
-          const result = await realtimeDb.ref('rooms/'+code).transaction(current => current === null ? room : undefined);
-          if (!result.committed) continue;
-          teamPlayerColor='red'; state=result.snapshot.val().game; listenToRoom(code); refreshTeamLobby(result.snapshot.val()); return;
-        } catch (err) { toast('⚠️ Create room failed ('+(err.code||'error')+'): '+err.message); return; }
-      }
-      toast('Could not reserve a unique room code. Please tap Create Team Room again.');
-    }
-    async function joinTeamRoom() {
-      let user;
-      try { user = await waitForFirebaseUser(); }
-      catch (err) { toast('⚠️ ' + err.message); openEmailLogin(); return; }
-      const input = document.getElementById('team-room-code');
-      const code = (input?.value || '').replace(/\s+/g, '');
-      if (!/^\d{8}$/.test(code)) { toast('Enter the 8-digit room code'); return; }
-
-      const roomRef = realtimeDb.ref('rooms/' + code);
-      try {
-        // Confirm the host's room exists before reserving a seat.
-        const firstSnap = await roomRef.once('value');
-        const firstRoom = firstSnap.val();
-        if (!firstRoom) { toast('Room code not found. Ask the host to create a new room.'); return; }
-        if (firstRoom.status !== 'waiting') { toast('This room has already started. Ask the host for a new code.'); return; }
-        if (!firstRoom.game || !firstRoom.game.seats || !firstRoom.players) {
-          toast('This room data is incomplete. Host should create a new room.'); return;
-        }
-
-        // A player who is already in this room can reconnect without taking another seat.
-        const existingColor = Object.keys(firstRoom.players).find(c => firstRoom.players[c] && firstRoom.players[c].uid === user.uid);
-        if (existingColor) {
-          teamPlayerColor = existingColor;
-          state = firstRoom.game;
-          listenToRoom(code);
-          refreshTeamLobby(firstRoom);
-          toast('✅ Reconnected to your team lobby.');
-          return;
-        }
-
-        // Reserve a seat under /players (not the whole room). This avoids aborting
-        // the room transaction when Firebase initially evaluates a null local cache.
-        const playersRef = roomRef.child('players');
-        const reservation = await playersRef.transaction(currentPlayers => {
-          // RTDB may first invoke a transaction with a local null cache before
-          // loading the server value. Do not abort on that initial null: the
-          // earlier room read confirmed this room exists, and RTDB will rerun
-          // the updater with the current server value before committing.
-          const players = currentPlayers || {};
-          if (Object.values(players).some(p => p && p.uid === user.uid)) return players;
-          const seat = ['yellow', 'green', 'blue'].find(c => !players[c] || !players[c].uid);
-          if (!seat) return; // all guest seats are occupied
-          players[seat] = { uid: user.uid, name: (profile && profile.uid === user.uid && profile.name) || user.displayName || (user.email || 'Player').split('@')[0], color: seat };
-          return players;
-        });
-
-        if (!reservation.committed) {
-          const latestPlayers = reservation.snapshot.val();
-          if (!latestPlayers) toast('Room data was not available for joining. Host should create a fresh room.');
-          else toast('This room is full (4 players maximum), or the seat was just taken.');
-          return;
-        }
-
-        const players = reservation.snapshot.val() || {};
-        teamPlayerColor = Object.keys(players).find(c => players[c] && players[c].uid === user.uid);
-        if (!teamPlayerColor) { toast('Could not confirm your player seat. Please try again.'); return; }
-
-        // Recheck the room after seat reservation, then publish the matching game seat.
-        const latestSnap = await roomRef.once('value');
-        const latestRoom = latestSnap.val();
-        if (!latestRoom) { toast('The host room was closed. Ask for a new code.'); return; }
-        if (latestRoom.status !== 'waiting') {
-          await playersRef.child(teamPlayerColor).remove();
-          teamPlayerColor = null;
-          toast('The host started the game before you joined. Ask for a new room.');
-          return;
-        }
-
-        const player = players[teamPlayerColor];
-        const updates = {};
-        updates['game/seats/' + teamPlayerColor] = { active: true, cpu: false, name: player.name, uid: user.uid };
-        const active = ['red', 'green', 'yellow', 'blue'].filter(c => players[c]);
-        updates['game/active'] = active;
-        await roomRef.update(updates);
-
-        const finalSnap = await roomRef.once('value');
-        const finalRoom = finalSnap.val();
-        if (!finalRoom) { toast('Room closed before joining finished.'); return; }
-        state = finalRoom.game;
-        closeModal();
-        listenToRoom(code);
-        refreshTeamLobby(finalRoom);
-        toast('✅ Joined team lobby as ' + teamPlayerColor.toUpperCase() + '!');
-      } catch (err) {
-        const codeText = err.code ? ' (' + err.code + ')' : '';
-        toast('⚠️ Join failed' + codeText + ': ' + err.message);
-      }
-    }
-
-
     const AVATARS = [
       `<svg viewBox="0 0 100 100" width="100%" height="100%">
         <rect width="100" height="100" fill="#6d28d9"/>
@@ -1173,109 +855,89 @@
     function openEmailLogin() {
       const prevEmailUser = accountStore.lastEmailKey ? accountStore.users[accountStore.lastEmailKey] : null;
       const defaultEmail = profile.type === 'email' ? profile.email : (prevEmailUser ? prevEmailUser.email : '');
-      const defaultName = profile.name || (prevEmailUser ? prevEmailUser.name : '');
+      const defaultName = profile.type === 'email' ? profile.name : (prevEmailUser ? prevEmailUser.name : profile.name);
       showModal(`
-        <div class="modal-title">✉️ Firebase Email Login</div>
+        <div class="modal-title">✉️ Login with Email ID</div>
+        ${savedAccountsHtml('email')}
         <label class="field-lbl">Email Address:</label>
-        <input class="room-input" id="login-email" type="email" autocomplete="email" value="${defaultEmail.replace(/"/g,'&quot;')}" placeholder="example@gmail.com" />
-        <label class="field-lbl">Password:</label>
-        <input class="room-input" id="login-password" type="password" autocomplete="current-password" placeholder="Enter password (minimum 6 characters)" />
-        <label class="field-lbl">Player Name (new account only):</label>
+        <input class="room-input" id="login-email" type="email" value="${defaultEmail}" placeholder="example@gmail.com" />
+        <label class="field-lbl">Player Name:</label>
         <input class="room-input" id="login-email-name" maxlength="18" value="${defaultName.replace(/"/g,'&quot;')}" placeholder="Enter your name" />
-        <button class="btn-gold" onclick="submitEmailLogin(false)">🚀 Login</button>
-        <button class="btn-gold" onclick="submitEmailLogin(true)">✨ Create New Account</button>
-        <p style="font-size:11px;text-align:center;margin-top:6px;color:#cbd5e1">Your password is sent securely to Firebase Authentication.</p>
+        <button class="btn-gold" onclick="submitEmailLogin()">🚀 Login & Keep Points</button>
       `);
     }
-
-    async function submitEmailLogin(createAccount) {
+    function submitEmailLogin() {
       const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const password = document.getElementById('login-password').value;
       const customName = document.getElementById('login-email-name').value.trim();
-      if (!email || !email.includes('@')) { toast('⚠️ Enter a valid email address'); return; }
-      if (password.length < 6) { toast('⚠️ Password must be at least 6 characters'); return; }
-      try {
-        const credential = createAccount
-          ? await firebaseAuth.createUserWithEmailAndPassword(email, password)
-          : await firebaseAuth.signInWithEmailAndPassword(email, password);
-        // A normal login must restore the name saved for THIS Firebase UID.
-        // Only account creation may take the name typed in the sign-up form.
-        await applyFirebaseUser(credential.user, createAccount ? customName : '');
-        closeModal();
-        toast(createAccount ? '✅ Firebase account created!' : '✅ Logged in with Firebase!');
-      } catch (error) {
-        const messages = {
-          'auth/email-already-in-use': 'This email already has an account. Tap Login.',
-          'auth/invalid-credential': 'Email or password is incorrect.',
-          'auth/user-not-found': 'Account not found. Tap Create New Account.',
-          'auth/wrong-password': 'Incorrect password.',
-          'auth/weak-password': 'Choose a stronger password (6+ characters).',
-          'auth/invalid-email': 'Email address is not valid.',
-          'auth/too-many-requests': 'Too many attempts. Try again later.',
-          'auth/operation-not-allowed': 'Enable Email/Password in Firebase Authentication.'
-        };
-        toast('⚠️ ' + (messages[error.code] || error.message));
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        toast('⚠️ Please enter a valid email address');
+        return;
       }
-    }
-
-    async function loginWithGoogle() {
-      try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const result = await firebaseAuth.signInWithPopup(provider);
-        await applyFirebaseUser(result.user, result.user.displayName || '');
-        closeModal();
-        toast('✅ Google login successful!');
-      } catch (error) {
-        if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
-          try { await firebaseAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); }
-          catch (redirectError) { toast('⚠️ Google login: ' + redirectError.message); }
-          return;
-        }
-        toast('⚠️ Google login: ' + (error.code === 'auth/unauthorized-domain' ? 'Add this website domain in Firebase Authentication → Settings → Authorized domains.' : error.message));
-      }
-    }
-
-    async function applyFirebaseUser(firebaseUser, preferredName) {
-      if (!firebaseUser) return;
-      const key = 'firebase:' + firebaseUser.uid;
-      const existing = accountStore.users[key];
-      // Never copy the previous device/guest profile name into a different
-      // Firebase account. Each UID keeps its own saved name and statistics.
-      const accountName = (existing && existing.name) || preferredName ||
-        firebaseUser.displayName || (firebaseUser.email || 'Player').split('@')[0];
-      const carry = existing || makeDefaultUser();
-      profile = makeDefaultUser({
-        ...carry,
-        key,
-        type: 'email',
-        email: firebaseUser.email || '',
-        uid: firebaseUser.uid,
-        name: accountName
-      });
-      accountStore.currentKey = key;
       saveProfile();
-    }
-
-    async function handleGoogleRedirectResult() {
-      try {
-        const result = await firebaseAuth.getRedirectResult();
-        if (result && result.user) {
-          await applyFirebaseUser(result.user, result.user.displayName || '');
-          toast('✅ Google login successful!');
-        }
-      } catch (error) {
-        toast('⚠️ Google login: ' + error.message);
+      const key = 'email:' + email;
+      if (accountStore.users[key]) {
+        accountStore.currentKey = key;
+        profile = accountStore.users[key];
+        if (customName) profile.name = customName;
+      } else {
+        const carry = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
+        profile = makeDefaultUser({
+          ...carry,
+          key,
+          type: 'email',
+          email,
+          uid: genUidFromStr(key),
+          name: customName || email.split('@')[0]
+        });
+        accountStore.currentKey = key;
       }
+      saveProfile();
+      closeModal();
+      toast(`✅ Logged in: ${profile.name} (Points: ${profile.rating})`);
     }
 
     function openFacebookLogin() {
+      const prevFbUser = accountStore.lastFbKey ? accountStore.users[accountStore.lastFbKey] : null;
+      const defaultFbContact = profile.type === 'facebook' ? profile.email : (prevFbUser ? prevFbUser.email : '');
+      const defaultFbName = profile.type === 'facebook' ? profile.name : (prevFbUser ? prevFbUser.name : profile.name);
       showModal(`
-        <div class="modal-title">🔵 Facebook Login</div>
-        <p style="font-size:13px;line-height:1.5;text-align:center">Facebook sign-in is not configured in Firebase yet. Email/Password and Google sign-in are ready.</p>
-        <button class="btn-gold" onclick="closeModal();loginWithGoogle()">Continue with Google</button>
-        <button class="btn-gold" onclick="closeModal();openEmailLogin()">Use Email Login</button>
+        <div class="modal-title">🔵 Login with Facebook</div>
+        ${savedAccountsHtml('facebook')}
+        <label class="field-lbl">Facebook Email or Phone:</label>
+        <input class="room-input" id="fb-contact" value="${defaultFbContact}" placeholder="Email or Phone Number" />
+        <label class="field-lbl">Facebook Profile Name:</label>
+        <input class="room-input" id="fb-name" maxlength="18" value="${defaultFbName.replace(/"/g,'&quot;')}" placeholder="Facebook Name" />
+        <button class="btn-gold" onclick="submitFacebookLogin()">🔵 Continue with Facebook</button>
       `);
+    }
+    function submitFacebookLogin() {
+      const fbName = document.getElementById('fb-name').value.trim();
+      const fbContact = document.getElementById('fb-contact').value.trim().toLowerCase();
+      if (!fbName && !fbContact) { toast('⚠️ Enter Facebook Name or Email/Phone'); return; }
+      saveProfile();
+      const idStr = fbContact || fbName.toLowerCase();
+      const key = 'fb:' + idStr;
+      const existing = accountStore.users[key] || Object.values(accountStore.users).find(u => u.type === 'facebook' && ((fbContact && u.email === fbContact) || (fbName && u.name.toLowerCase() === fbName.toLowerCase())));
+      if (existing) {
+        accountStore.currentKey = existing.key;
+        profile = existing;
+        if (fbName) profile.name = fbName;
+        if (fbContact) profile.email = fbContact;
+      } else {
+        const carry = profile.type === 'guest' ? { ...profile } : makeDefaultUser();
+        profile = makeDefaultUser({
+          ...carry,
+          key,
+          type: 'facebook',
+          email: fbContact || fbName,
+          uid: genUidFromStr(key),
+          name: fbName || fbContact
+        });
+        accountStore.currentKey = key;
+      }
+      saveProfile();
+      closeModal();
+      toast(`✅ Facebook Linked: ${profile.name} (Points: ${profile.rating})`);
     }
 
     function switchToGuest() {
@@ -1291,11 +953,7 @@
 
     function saveCloudData() {
       saveProfile();
-      if (firebaseAuth.currentUser) {
-        toast('✅ Profile saved on this device. Cloud game-data sync needs a database setup.');
-      } else {
-        toast('💾 Saved on this device. Login to connect your Firebase account.');
-      }
+      toast(`☁️ Saved! ${profile.name} (Points: ${profile.rating}, Won: ${profile.won})`);
     }
     function changeDeviceModal() {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify({ name: profile.name, coins: profile.coins, diamonds: profile.diamonds, played: profile.played, won: profile.won, lost: profile.lost, rating: profile.rating, level: profile.level, xp: profile.xp }))));
@@ -1328,7 +986,6 @@
 
     /* Core Ludo Engine */
     const COLORS=['red','green','yellow','blue'];
-    const USER_COLOR='red';
     const PAWN_PALETTE = {
       blue:   { main: '#0088ee', light: '#7dd3fc', dark: '#0c4a6e' },
       red:    { main: '#ee1c25', light: '#fca5a5', dark: '#7f1d1d' },
@@ -1352,7 +1009,28 @@
     };
     const GOAL={red:[7.85,7],green:[7,6.15],yellow:[6.15,7],blue:[7,7.85]};
     let soundOn=true, actx=null, state=null, busy=false, deferredPrompt=null, victoryAnimId=null, fireworkTimer=null;
+    let livePeer=null, liveGuestConn=null, hostPeers=[], hostRoomCode='', hostGameStarted=false, friendsModalActive=false;
+    let netQueue=[];
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+
+    function myColor(){ return (state && state.myColor) ? state.myColor : 'red'; }
+
+    function setBusy(v){
+      busy = v;
+      if(!busy) drainNetQueue();
+    }
+    function enqueueNetAction(fn){
+      if(!busy){
+        fn();
+      } else {
+        netQueue.push(fn);
+      }
+    }
+    function drainNetQueue(){
+      if(busy || !netQueue.length) return;
+      const next = netQueue.shift();
+      next();
+    }
 
     function tone(f,t='sine',d=.09,g=.14,dl=0){
       if(!soundOn)return;
@@ -1382,7 +1060,6 @@
       }catch{}
     }
 
-    /* 1. Distinct Capture Impact + Retreat Whistle Sound */
     function playCaptureSound(){
       if(!soundOn)return;
       sweepTone(220, 48, 'sawtooth', 0.22, 0.24, 0.00);
@@ -1392,7 +1069,6 @@
       tone(220.00, 'square', 0.18, 0.11, 0.56);
     }
 
-    /* Visual Burst at Specific Board Coordinates (r, c) */
     function triggerBoardBurst(r, c, ringColor, icons){
       const layer=document.getElementById('fx-layer');
       if(!layer)return;
@@ -1423,7 +1099,6 @@
       }
     }
 
-    /* Dramatic Spiral-Arc Flight Animation Returning Captured Pawn to its Yard */
     function animateCapturedReturn(op, oi, fromR, fromC, onDone){
       const el=pawnEls[op][oi];
       const [toR, toC]=YARD[op][oi];
@@ -1471,7 +1146,6 @@
       })(startTime);
     }
 
-    /* 2. Distinct Celebratory Bell & Chime Sound when ANY Token Enters Home */
     function playTokenHomeSound(){
       if(!soundOn)return;
       const notes=[
@@ -1485,7 +1159,6 @@
       notes.forEach(n=>tone(n.f,n.t,n.d,n.g,n.dl));
     }
 
-    /* 3. Ultra-High Celebrity Championship Fanfare + Firework Pop Sound */
     function playFireworkPop(){
       if(!soundOn)return;
       sweepTone(190, 42, 'sine', 0.25, 0.16, 0);
@@ -1509,7 +1182,6 @@
       fanfare.forEach(n=>tone(n.f,n.t,n.d,n.g,n.dl));
     }
 
-    /* Ultra-High Celebrity Victory Stage: Real Fireworks + Rising Balloons + 4 Flying Icon Types */
     function showChampionshipVictory(winnerName, isUserWin){
       playChampionshipFanfare();
       const stage=document.getElementById('victory-stage');
@@ -1522,7 +1194,6 @@
       document.getElementById('v-st-won').textContent=profile.won;
       document.getElementById('v-st-pts').textContent=profile.rating;
 
-      /* Populate Rising Balloons + 4 Distinct Types of Flying Celebration Icons */
       const sky=document.getElementById('victory-sky-layer');
       sky.innerHTML='';
       const balloonColors=['#ef4444','#3b82f6','#22c55e','#facc15','#ec4899','#a855f7','#06b6d4','#f97316'];
@@ -1558,7 +1229,6 @@
 
       stage.classList.remove('hidden');
 
-      /* Multi-Burst Fireworks & Confetti Canvas */
       const canvas=document.getElementById('victory-canvas');
       const ctx=canvas.getContext('2d');
       canvas.width=window.innerWidth;
@@ -1650,7 +1320,11 @@
 
     function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2300);}
     function showModal(h){document.getElementById('modal-content').innerHTML=h;document.getElementById('modal-backdrop').classList.remove('hidden');}
-    function closeModal(){document.getElementById('modal-backdrop').classList.add('hidden');}
+    function closeModal(){friendsModalActive=false;document.getElementById('modal-backdrop').classList.add('hidden');}
+    function handleModalBackdropClick(){
+      if(friendsModalActive) cleanupLiveRoom();
+      closeModal();
+    }
 
     /* Build Flat 2D 15x15 Board */
     (()=>{
@@ -1742,81 +1416,65 @@
       }
     }
 
-    function arrangeFriendsPods(){
-      const rows=document.querySelectorAll('#game-screen > .pods-row');
-      const topRow=rows[0], bottomRow=rows[1];
-      if(!topRow || !bottomRow) return;
-
-      // Keep live pod nodes before clearing the rows. Setting innerHTML=''
-      // would destroy the pods and make render() fail on pod.classList.
-      const pods={};
-      COLORS.forEach(c=>{ pods[c]=document.getElementById(`pod-${c}`); });
-
-      const isFriendsTwoPlayer =
-        document.body.classList.contains('friends-mode') &&
-        state && teamPlayerColor &&
-        Array.isArray(state.active) && state.active.length===2;
-
-      if(!isFriendsTwoPlayer){
-        const dock=document.getElementById('friends-dice-dock');
-        if(dock) dock.remove();
-        COLORS.forEach(c=>{
-          const pocket=document.getElementById(`pocket-${c}`);
-          if(pocket && pods[c] && pocket.parentElement!==pods[c]) pods[c].appendChild(pocket);
+    /* Broadcast / Forward Network Messages across 2–4 Players */
+    function sendNet(payload, excludeConn = null){
+      if(!state || !state.isLiveRoom) return;
+      if(state.isHost){
+        hostPeers.forEach(p => {
+          if(p.conn !== excludeConn && p.conn && p.conn.open){
+            try{ p.conn.send(payload); }catch{}
+          }
         });
-        topRow.replaceChildren();
-        bottomRow.replaceChildren();
-        ['green','yellow'].forEach(c=>{ if(pods[c]) topRow.appendChild(pods[c]); });
-        ['red','blue'].forEach(c=>{ if(pods[c]) bottomRow.appendChild(pods[c]); });
-        Object.values(pods).forEach(el=>{ if(el) el.classList.remove('friends-hidden-seat'); });
-        return;
+      } else if(liveGuestConn && liveGuestConn.open){
+        try{ liveGuestConn.send(payload); }catch{}
       }
+    }
 
-      const local=teamPlayerColor;
-      const opponent=state.active.find(c=>c!==local);
-      if(!opponent || !pods[local] || !pods[opponent]) return;
-
-      topRow.replaceChildren();
-      bottomRow.replaceChildren();
-      topRow.appendChild(pods[opponent]);
-      bottomRow.appendChild(pods[local]);
-      Object.entries(pods).forEach(([c,el])=>{
-        if(el) el.classList.toggle('friends-hidden-seat',c!==local && c!==opponent);
-      });
-
-      let dock=document.getElementById('friends-dice-dock');
-      if(!dock){
-        dock=document.createElement('div');
-        dock.id='friends-dice-dock';
-        dock.className='friends-dice-dock';
-        const game=document.getElementById('game-screen');
-        const emoji=game.querySelector('.emoji-bar');
-        game.insertBefore(dock,emoji || null);
-      }
-      COLORS.forEach(c=>{
-        const pocket=document.getElementById(`pocket-${c}`);
-        if(pocket && pocket.parentElement!==dock) dock.appendChild(pocket);
-        if(pocket) pocket.style.display=(c===curColor() && state.phase!=='OVER')?'grid':'none';
+    function sendFullSync(){
+      if(!state || !state.isLiveRoom || !state.isHost) return;
+      sendNet({
+        type: 'SYNC_STATE',
+        pawns: state.pawns,
+        turn: state.turn,
+        phase: state.phase,
+        dice: state.dice,
+        sixes: state.sixes
       });
     }
 
+    function sendChatEmoji(emojiTxt){
+      const msg = `${profile.name}: ${emojiTxt}`;
+      toast(msg);
+      sendNet({ type:'CHAT', msg });
+    }
+
     function render(){
-      arrangeFriendsPods();
       const cur=curColor(), mov=state.phase==='MOVE'?movableList(cur,state.dice):[];
       const cellGroups={};
       COLORS.forEach(col=>{
         const st=state.seats[col], pod=document.getElementById(`pod-${col}`);
+        const isMine = (state.isLiveRoom && col === myColor());
         pod.classList.toggle('inactive-seat',!st.active);
+        pod.classList.toggle('my-seat',isMine);
         pod.classList.toggle('active-turn',st.active&&col===cur&&state.phase!=='OVER');
-        document.getElementById(`name-${col}`).textContent=st.name+(st.cpu?' 🤖':'');
-        document.getElementById(`status-${col}`).textContent=!st.active?'':col===cur?(state.phase==='ROLL'?'Roll Dice!':`Move (${state.dice})`):'Waiting...';
+        document.getElementById(`name-${col}`).textContent=st.name+(st.cpu?' 🤖':'')+(isMine?' (YOU)':'');
+        let statusTxt='';
+        if(st.active){
+          if(col===cur){
+            if(st.remote) statusTxt=state.phase==='ROLL'?`${st.name}'s turn`:`Moving (${state.dice})`;
+            else statusTxt=state.phase==='ROLL'?'Roll Dice!':`Move (${state.dice})`;
+          } else {
+            statusTxt='Waiting...';
+          }
+        }
+        document.getElementById(`status-${col}`).textContent=statusTxt;
         for(let i=0;i<4;i++){
           const el=pawnEls[col][i];
           if(!st.active){el.style.display='none';continue;}
           el.style.display='grid';
           const stepVal=state.pawns[col][i];
           const [r,c]=getPos(col,stepVal,i);
-          el.classList.toggle('movable',col===cur&&mov.includes(i));
+          el.classList.toggle('movable',!st.remote&&!st.cpu&&col===cur&&mov.includes(i));
           if(stepVal>=0&&stepVal<=55){
             const gk=`${r},${c}`;
             if(!cellGroups[gk])cellGroups[gk]=[];
@@ -1849,7 +1507,7 @@
         }
       });
 
-      try{if(state.phase!=='OVER')localStorage.setItem('ludo_save',JSON.stringify(state));}catch{}
+      try{if(state.phase!=='OVER'&&!state.isLiveRoom)localStorage.setItem('ludo_save',JSON.stringify(state));}catch{}
       if(state.phase!=='OVER'&&state.seats[cur].cpu&&!busy){
         setTimeout(()=>{
           if(!state||curColor()!==cur||busy)return;
@@ -1859,10 +1517,15 @@
       }
     }
 
-    function rollDice(col,cpu=false){
-      if(!state||busy||state.phase!=='ROLL'||col!==curColor()||(state.seats[col].cpu&&!cpu)||(teamRoomId && col!==teamPlayerColor))return;
-      busy=true;
-      const val=Math.floor(Math.random()*6)+1, rot={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]}[val];
+    function rollDice(col,isRemoteOrCpu=false,forcedVal=null){
+      if(!state||busy||state.phase!=='ROLL'||col!==curColor())return;
+      if((state.seats[col].cpu||state.seats[col].remote)&&!isRemoteOrCpu)return;
+      setBusy(true);
+      const val=forcedVal!==null?forcedVal:(Math.floor(Math.random()*6)+1);
+      if(!isRemoteOrCpu && state.isLiveRoom){
+        sendNet({ type:'ROLL', col, val });
+      }
+      const rot={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]}[val];
       const cb=document.getElementById(`cube-${col}`), st=performance.now();
       for(let i=0;i<4;i++)tone(240+i*60,'triangle',.05,.12,i*.05);
       (function anim(now){
@@ -1871,22 +1534,57 @@
         if(t<1)requestAnimationFrame(anim);
         else{
           state.dice=val;
-          if(val===6){[523,659,784,1046].forEach((f,i)=>tone(f,'triangle',.13,.16,i*.06));state.sixes++;if(state.sixes===3){toast('Three 6s in a row! Turn skipped');busy=false;nextTurn();return;}}
-          else state.sixes=0;
+          if(val===6){
+            [523,659,784,1046].forEach((f,i)=>tone(f,'triangle',.13,.16,i*.06));
+            state.sixes++;
+            if(state.sixes===3){
+              toast('Three 6s in a row! Turn skipped');
+              setBusy(false);
+              nextTurn();
+              return;
+            }
+          } else state.sixes=0;
+
           const m=movableList(col,val);
-          if(!m.length){busy=false;setTimeout(nextTurn,400);}
-          else if(m.length===1&&!state.seats[col].cpu){state.phase='MOVE';busy=false;movePawn(col,m[0]);}
-          else{state.phase='MOVE';busy=false;render();publishRoomState();}
+          if(!m.length){
+            setBusy(false);
+            setTimeout(()=>{
+              if(state && curColor()===col && !busy) nextTurn();
+            }, 380);
+          } else if(m.length===1&&!state.seats[col].cpu&&!state.seats[col].remote){
+            state.phase='MOVE';
+            render();
+            setBusy(false);
+            setTimeout(()=>{
+              if(state && curColor()===col && state.phase==='MOVE' && !busy){
+                movePawn(col,m[0],false);
+              }
+            }, 260);
+          } else {
+            state.phase='MOVE';
+            setBusy(false);
+            render();
+          }
         }
       })(st);
     }
 
-    function nextTurn(){state.sixes=0;state.phase='ROLL';state.turn=(state.turn+1)%state.active.length;render();publishRoomState();}
+    function nextTurn(){
+      state.sixes=0;
+      state.phase='ROLL';
+      state.turn=(state.turn+1)%state.active.length;
+      render();
+      sendFullSync();
+    }
 
-    function movePawn(col,idx,cpu=false){
-      if(!state||busy||state.phase!=='MOVE'||col!==curColor()||(state.seats[col].cpu&&!cpu)||(teamRoomId && col!==teamPlayerColor))return;
+    function movePawn(col,idx,isRemoteOrCpu=false){
+      if(!state||busy||state.phase!=='MOVE'||col!==curColor())return;
+      if((state.seats[col].cpu||state.seats[col].remote)&&!isRemoteOrCpu)return;
       if(!movableList(col,state.dice).includes(idx))return;
-      busy=true;
+      setBusy(true);
+      if(!isRemoteOrCpu && state.isLiveRoom){
+        sendNet({ type:'MOVE', col, idx });
+      }
       const curS=state.pawns[col][idx], tgt=curS===-1?0:curS+state.dice;
       const pts=[getPos(col,curS,idx)];
       if(curS===-1)pts.push(getPos(col,0,idx));
@@ -1903,15 +1601,14 @@
             playTokenHomeSound();
             triggerBoardBurst(7, 7, PAWN_PALETTE[col].main, ['⭐','✨','🌟','🎉','💫']);
             toast(`🎉 Token Safe at Home! (${homeDoneCount}/4)`);
-            if(col===(teamRoomId ? teamPlayerColor : USER_COLOR)){profile.captured++;profile.rating+=15;addXp(20);saveProfile();}
+            if(col===myColor()){profile.captured++;profile.rating+=15;addXp(20);saveProfile();}
           }
 
-          /* Check Capture & Trigger Distinct Capture Sound + Spiral-Arc Return Flight */
           const capturedList=[];
           if(tgt>=0&&tgt<=50){
             const g=(OFFSET[col]+tgt)%52;
             if(SAFE.has(g)){
-              if(!state.seats[col].cpu)toast('⭐ Safe Star Zone!');
+              if(!state.seats[col].cpu&&!state.seats[col].remote)toast('⭐ Safe Star Zone!');
             } else {
               const [capR, capC]=TRACK[g];
               state.active.forEach(op=>{if(op!==col)state.pawns[op].forEach((os,oi)=>{if(os>=0&&os<=50&&(OFFSET[op]+os)%52===g){
@@ -1926,7 +1623,7 @@
             const first=capturedList[0];
             triggerBoardBurst(first.capR, first.capC, '#ef4444', ['💥','⚡','🔥','💫','✨']);
             toast('💥 Token Captured! Flying back to base!');
-            if(col===(teamRoomId ? teamPlayerColor : USER_COLOR)){profile.killed+=capturedList.length;profile.rating+=25*capturedList.length;addXp(25*capturedList.length);saveProfile();}
+            if(col===myColor()){profile.killed+=capturedList.length;profile.rating+=25*capturedList.length;addXp(25*capturedList.length);saveProfile();}
 
             let pending=capturedList.length;
             capturedList.forEach(({op, oi, capR, capC})=>{
@@ -1934,10 +1631,10 @@
                 state.pawns[op][oi]=-1;
                 pending--;
                 if(pending===0){
-                  busy=false;
                   state.phase='ROLL';
+                  setBusy(false);
                   render();
-                  publishRoomState();
+                  sendFullSync();
                 }
               });
             });
@@ -1945,12 +1642,12 @@
           }
 
           if(state.pawns[col].every(s=>s===56)){
-            state.phase='OVER';try{localStorage.removeItem('ludo_save');}catch{}busy=false;
+            state.phase='OVER';try{localStorage.removeItem('ludo_save');}catch{}
+            setBusy(false);
             render();
-            // Both phones receive the final OVER state and the same winner.
-            publishRoomState();
+            sendFullSync();
             profile.played++;
-            const isUserWin=(col===(teamRoomId ? teamPlayerColor : USER_COLOR));
+            const isUserWin=(col===myColor());
             if(isUserWin){
               profile.won++;profile.streak++;profile.tourney++;profile.coins+=500;profile.rating+=100;addXp(50);
             } else {
@@ -1960,8 +1657,15 @@
             setTimeout(()=>showChampionshipVictory(state.seats[col].name, isUserWin), 320);
             return;
           }
-          busy=false;
-          if(bonus){state.phase='ROLL';render();publishRoomState();}else nextTurn();
+          if(bonus){
+            state.phase='ROLL';
+            setBusy(false);
+            render();
+            sendFullSync();
+          } else {
+            setBusy(false);
+            nextTurn();
+          }
           return;
         }
         const [r1,c1]=pts[seg],[r2,c2]=pts[seg+1],st=performance.now();tone(440+seg*30,'sine',.06,.13);
@@ -1973,73 +1677,364 @@
       })();
     }
 
-    function leaveTeamRoomSession(){
-      // Stop receiving/publishing the previous friend's room when switching modes.
-      if(teamRoomRef && teamRoomListener) teamRoomRef.off('value', teamRoomListener);
-      teamRoomId=null;
-      teamRoomRef=null;
-      teamRoomListener=null;
-      teamPlayerColor=null;
-      applyingRemoteState=false;
-      document.body.classList.remove('friends-mode');
-      const dock=document.getElementById('friends-dice-dock');
-      if(dock) dock.remove();
-      COLORS.forEach(c=>{
-        const pod=document.getElementById(`pod-${c}`);
-        const pocket=document.getElementById(`pocket-${c}`);
-        if(pod && pocket && pocket.parentElement!==pod) pod.appendChild(pocket);
-        if(pocket) pocket.style.display='grid';
-        if(pod) pod.classList.remove('friends-hidden-seat');
-      });
-    }
-
-    function begin(seats,label){
-      // A new local/CPU/quick game must not inherit a previous Friends Room lock.
-      leaveTeamRoomSession();
+    function begin(seats,label,opts={}){
       const pawns={};COLORS.forEach(c=>pawns[c]=[-1,-1,-1,-1]);
-      state={seats,active:COLORS.filter(c=>seats[c].active),turn:0,dice:6,phase:'ROLL',sixes:0,pawns,label};
+      netQueue=[];
+      busy=false;
+      state={
+        seats,
+        active:COLORS.filter(c=>seats[c].active),
+        turn:0,
+        dice:6,
+        phase:'ROLL',
+        sixes:0,
+        pawns,
+        label,
+        myColor:opts.myColor||'red',
+        isLiveRoom:!!opts.isLiveRoom,
+        isHost:!!opts.isHost
+      };
       document.getElementById('room-label').textContent=label;
       document.getElementById('home-screen').classList.add('hidden');
       document.getElementById('game-screen').classList.remove('hidden');
       render();
     }
     function goHome(){
-      leaveTeamRoomSession();
-      document.querySelectorAll('.player-pod').forEach(el=>el.classList.remove('friends-hidden-seat'));
+      cleanupLiveRoom();
       document.getElementById('game-screen').classList.add('hidden');
       document.getElementById('home-screen').classList.remove('hidden');
       checkSave();
     }
     function checkSave(){try{document.getElementById('resume-btn').classList.toggle('hidden',!localStorage.getItem('ludo_save'));}catch{}}
     checkSave(); syncProfileUI();
-    firebaseAuth.onAuthStateChanged(async (user) => {
-      if (user) {
-        const key = 'firebase:' + user.uid;
-        if (accountStore.currentKey !== key || !accountStore.users[key]) {
-          await applyFirebaseUser(user, user.displayName || '');
-        }
-      }
-    });
-    handleGoogleRedirectResult();
 
-    function resumeGame(){try{const s=localStorage.getItem('ludo_save');if(s){document.body.classList.remove('friends-mode');state=JSON.parse(s);document.getElementById('room-label').textContent=state.label;document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();}}catch{}}
-    function startOnline(){begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Riya (Online)'},blue:{active:false,cpu:true,name:'Blue'}},'ONLINE 1v1');}
+    function resumeGame(){try{const s=localStorage.getItem('ludo_save');if(s){state=JSON.parse(s);document.getElementById('room-label').textContent=state.label;document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();}}catch{}}
+    function startOnline(){begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Riya (Online)'},blue:{active:false,cpu:true,name:'Blue'}},'ONLINE 1v1',{myColor:'red'});}
     function openCpu(){
-      showModal(`<div class="modal-title">🤖 COMPUTER MATCH</div><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Computer'},blue:{active:false,cpu:true,name:'Blue'}},'VS COMPUTER')">1 vs 1 (${profile.name} vs CPU)</button><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:true,cpu:true,name:'CPU Green'},yellow:{active:true,cpu:true,name:'CPU Yellow'},blue:{active:true,cpu:true,name:'CPU Blue'}},'4P VS CPU')">1 vs 3 (4 Players)</button>`);
+      showModal(`<div class="modal-title">🤖 COMPUTER MATCH</div><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Computer'},blue:{active:false,cpu:true,name:'Blue'}},'VS COMPUTER',{myColor:'red'})">1 vs 1 (${profile.name} vs CPU)</button><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:true,cpu:true,name:'CPU Green'},yellow:{active:true,cpu:true,name:'CPU Yellow'},blue:{active:true,cpu:true,name:'CPU Blue'}},'4P VS CPU',{myColor:'red'})">1 vs 3 (4 Players)</button>`);
     }
-    let passCfg={red:'HUMAN',green:'HUMAN',yellow:'CPU',blue:'OFF'};
+    let passCfg={red:'HUMAN',green:'OFF',yellow:'HUMAN',blue:'OFF'};
     function openPass(){
-      showModal(`<div class="modal-title">👨‍👩‍👧‍👦 OFFLINE (1–4 PLAYERS)</div>${COLORS.map(c=>`<div class="seat-row"><strong style="color:${PAWN_PALETTE[c].main};text-transform:uppercase">${c}</strong><button class="icon-btn" onclick="passCfg['${c}']=passCfg['${c}']==='HUMAN'?'CPU':passCfg['${c}']==='CPU'?'OFF':'HUMAN';openPass()">${passCfg[c]}</button></div>`).join('')}<button class="btn-gold" onclick="startPass()">▶️ Start Game</button>`);
+      showModal(`<div class="modal-title">👨‍👩‍👧‍👦 OFFLINE (2–4 PLAYERS)</div>${COLORS.map(c=>`<div class="seat-row"><strong style="color:${PAWN_PALETTE[c].main};text-transform:uppercase">${c}</strong><button class="icon-btn" onclick="passCfg['${c}']=passCfg['${c}']==='HUMAN'?'CPU':passCfg['${c}']==='CPU'?'OFF':'HUMAN';openPass()">${passCfg[c]}</button></div>`).join('')}<button class="btn-gold" onclick="startPass()">▶️ Start Game</button>`);
     }
     function startPass(){
       const act=COLORS.filter(c=>passCfg[c]!=='OFF');
       if(act.length<2){toast('Keep at least 2 seats active!');return;}
-      const seats={};COLORS.forEach(c=>seats[c]={active:passCfg[c]!=='OFF',cpu:passCfg[c]==='CPU',name:c===USER_COLOR?profile.name:c.toUpperCase()});
-      closeModal();begin(seats,`OFFLINE ${act.length}P`);
+      const seats={};COLORS.forEach(c=>seats[c]={active:passCfg[c]!=='OFF',cpu:passCfg[c]==='CPU',name:c==='red'?profile.name:c.toUpperCase()});
+      closeModal();begin(seats,`OFFLINE ${act.length}P`,{myColor:'red'});
     }
-    function openFriends(){
-      showModal(`<div class="modal-title">🤝 ONLINE MULTIPLAYER</div><p style="font-size:12px;text-align:center;line-height:1.5;margin-bottom:8px">Create a team room, share the 8-digit code, and invite up to 3 friends.</p><button class="btn-gold" onclick="closeModal();createTeamRoom()">➕ CREATE TEAM ROOM</button><div style="text-align:center;font-weight:800;margin:10px 0">OR JOIN FRIEND</div><input class="room-input" id="team-room-code" maxlength="8" inputmode="numeric" placeholder="Enter 8-digit room code"/><button class="btn-gold" onclick="joinTeamRoom()">🚀 JOIN TEAM</button>`);
+
+    /* MULTI-PLAYER (2 TO 4 FRIENDS) LIVE ROOM CODE SYSTEM — SEPARATE HOUSES & NO EXTRA CPU */
+    const GUEST_SEAT_ORDER = ['yellow', 'green', 'blue'];
+
+    function cleanupLiveRoom(){
+      hostPeers.forEach(p=>{try{p.conn.close();}catch{}});
+      hostPeers = [];
+      hostGameStarted = false;
+      if(liveGuestConn){try{liveGuestConn.close();}catch{}liveGuestConn=null;}
+      if(livePeer){try{livePeer.destroy();}catch{}livePeer=null;}
     }
+
+    function getLobbyPlayersList(){
+      const list = [{ color:'red', name: profile.name, isHost:true }];
+      hostPeers.forEach(p => list.push({ color: p.color, name: p.name, isHost:false }));
+      return list;
+    }
+
+    function renderLobbySlots(players){
+      const box = document.getElementById('lobby-slots-box');
+      if(!box) return;
+      const byColor = {};
+      players.forEach(pl => byColor[pl.color] = pl);
+      const seatLabels = [
+        { col:'red',    title:'RED (Host)' },
+        { col:'yellow', title:'YELLOW (P2)' },
+        { col:'green',  title:'GREEN (P3)' },
+        { col:'blue',   title:'BLUE (P4)' }
+      ];
+      box.innerHTML = seatLabels.map(s => {
+        const occ = byColor[s.col];
+        return `
+          <div class="lobby-slot ${occ?'filled':''}">
+            <span class="slot-dot" style="background:${PAWN_PALETTE[s.col].main}"></span>
+            <div style="min-width:0;">
+              <div style="font-size:9.5px;color:#93c5fd;font-weight:800;">${s.title}</div>
+              <div style="font-weight:900;color:${occ?'#fff':'#94a3b8'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${occ ? occ.name : 'Empty'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const startBtn = document.getElementById('host-start-match-btn');
+      if(startBtn){
+        if(players.length >= 2){
+          startBtn.classList.remove('hidden');
+          startBtn.textContent = `▶️ Start Match (${players.length} Players)`;
+        } else {
+          startBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function broadcastLobbyUpdate(){
+      const players = getLobbyPlayersList();
+      renderLobbySlots(players);
+      const st = document.getElementById('host-wait-status');
+      if(st){
+        st.textContent = players.length >= 2
+          ? `✅ ${players.length} Players Ready! Tap Start Match or wait for more friends (Max 4).`
+          : `🟢 Room Ready! Waiting for friends to join code ${hostRoomCode}...`;
+      }
+      hostPeers.forEach(p => {
+        if(p.conn && p.conn.open){
+          try{ p.conn.send({ type:'LOBBY_UPDATE', code: hostRoomCode, players, yourColor: p.color }); }catch{}
+        }
+      });
+    }
+
+    function handleIncomingNetMessage(msg, senderConn = null){
+      if(!msg || typeof msg !== 'object') return;
+      if(msg.type === 'ROLL'){
+        if(state && state.isHost && senderConn) sendNet(msg, senderConn);
+        enqueueNetAction(() => rollDice(msg.col, true, msg.val));
+      } else if(msg.type === 'MOVE'){
+        if(state && state.isHost && senderConn) sendNet(msg, senderConn);
+        enqueueNetAction(() => movePawn(msg.col, msg.idx, true));
+      } else if(msg.type === 'SYNC_STATE'){
+        enqueueNetAction(() => {
+          if(!state || state.isHost) return;
+          state.pawns = msg.pawns;
+          state.turn = msg.turn;
+          state.phase = msg.phase;
+          state.dice = msg.dice;
+          state.sixes = msg.sixes;
+          render();
+        });
+      } else if(msg.type === 'CHAT'){
+        if(state && state.isHost && senderConn) sendNet(msg, senderConn);
+        toast(msg.msg);
+      }
+    }
+
+    function hostStartLiveMatch(){
+      const players = getLobbyPlayersList();
+      if(players.length < 2){ toast('⚠️ At least 2 players needed!'); return; }
+      hostGameStarted = true;
+
+      const byColor = {};
+      players.forEach(p => byColor[p.color] = p);
+
+      /* Build Host's local seats (only joined friends are active; zero CPU bots!) */
+      const hostSeats = {};
+      COLORS.forEach(c => {
+        const p = byColor[c];
+        hostSeats[c] = p
+          ? { active:true, cpu:false, remote:(c !== 'red'), name:p.name }
+          : { active:false, cpu:false, remote:false, name:c.toUpperCase() };
+      });
+
+      /* Send each joined friend their exact seat color & all player names */
+      hostPeers.forEach(hp => {
+        const guestSeats = {};
+        COLORS.forEach(c => {
+          const p = byColor[c];
+          guestSeats[c] = p
+            ? { active:true, cpu:false, remote:(c !== hp.color), name:p.name }
+            : { active:false, cpu:false, remote:false, name:c.toUpperCase() };
+        });
+        if(hp.conn && hp.conn.open){
+          try{
+            hp.conn.send({
+              type: 'START_MATCH',
+              code: hostRoomCode,
+              yourColor: hp.color,
+              seats: guestSeats
+            });
+          }catch{}
+        }
+      });
+
+      closeModal();
+      toast(`🎉 ${players.length}-Player Match Started! You are RED.`);
+      begin(hostSeats, `ROOM: ${hostRoomCode} (${players.length}P)`, { myColor:'red', isLiveRoom:true, isHost:true });
+    }
+
+    function openFriends(prefillCode = ''){
+      cleanupLiveRoom();
+      const code = Math.random().toString(36).substring(2,8).toUpperCase();
+      hostRoomCode = code;
+      friendsModalActive = true;
+      showModal(`
+        <div class="modal-title">🤝 Friends Room (2–4 Players)</div>
+        <div style="font-size:11px;color:#e0f2fe;text-align:center;margin-bottom:2px;">Share this code with 1 to 3 friends. Each friend gets a separate house!</div>
+        <div class="code-box" id="host-room-code">${code}</div>
+        <div class="room-status-pill" id="host-wait-status">⏳ Creating live room...</div>
+        <div class="lobby-slots" id="lobby-slots-box"></div>
+        <button class="btn-green hidden" id="host-start-match-btn" onclick="hostStartLiveMatch()">▶️ Start Match</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;" id="host-share-row">
+          <button class="btn-gold" style="margin-top:4px;" onclick="copyRoomCode('${code}')">📋 Copy Code</button>
+          <button class="btn-blue" style="margin-top:4px;" onclick="shareRoomInvite('${code}')">📲 Invite Friends</button>
+        </div>
+        <div id="guest-join-section">
+          <hr style="border:0;border-top:1px solid rgba(255,255,255,.22);margin:11px 0 7px;"/>
+          <div style="font-size:12px;font-weight:800;color:#fde047;text-align:center;">Or Enter Friend's Room Code to Join:</div>
+          <input class="room-input" id="jcode" maxlength="6" value="${prefillCode}" placeholder="ENTER 6-LETTER CODE" style="text-transform:uppercase;letter-spacing:3px;" />
+          <button class="btn-gold" id="join-room-btn" onclick="joinFriendRoom()">🚀 Join Friend's Room</button>
+        </div>
+      `);
+      renderLobbySlots(getLobbyPlayersList());
+
+      if(typeof Peer === 'undefined'){
+        document.getElementById('host-wait-status').textContent = '⚠️ Internet connection required for live room.';
+        return;
+      }
+
+      const peer = new Peer(`ludo-king-live-${code}`);
+      livePeer = peer;
+
+      peer.on('open', () => {
+        const st = document.getElementById('host-wait-status');
+        if(st) st.textContent = `🟢 Room Ready! Share code ${code} with your friends.`;
+      });
+
+      peer.on('connection', conn => {
+        conn.on('data', msg => {
+          if(!msg || typeof msg !== 'object') return;
+          if(msg.type === 'HELLO'){
+            const usedColors = new Set(hostPeers.map(p => p.color));
+            const freeColor = GUEST_SEAT_ORDER.find(c => !usedColors.has(c));
+            if(hostGameStarted || !freeColor){
+              try{ conn.send({ type:'ROOM_FULL' }); }catch{}
+              return;
+            }
+            let cleanName = (msg.name || 'Friend').trim().slice(0, 14) || 'Friend';
+            const existingNames = getLobbyPlayersList().map(p => p.name.toLowerCase());
+            if(existingNames.includes(cleanName.toLowerCase())){
+              cleanName = `${cleanName} (P${hostPeers.length + 2})`;
+            }
+            hostPeers.push({ conn, color: freeColor, name: cleanName });
+            toast(`👋 ${cleanName} joined (${freeColor.toUpperCase()})!`);
+            broadcastLobbyUpdate();
+          } else {
+            handleIncomingNetMessage(msg, conn);
+          }
+        });
+        conn.on('close', () => {
+          const left = hostPeers.find(p => p.conn === conn);
+          if(left){
+            hostPeers = hostPeers.filter(p => p.conn !== conn);
+            if(!hostGameStarted){
+              broadcastLobbyUpdate();
+            } else if(state && state.isLiveRoom && state.phase !== 'OVER'){
+              toast(`⚠️ ${left.name} left the match.`);
+            }
+          }
+        });
+      });
+
+      peer.on('error', () => {
+        const st = document.getElementById('host-wait-status');
+        if(st) st.textContent = '⚠️ Network issue creating room. Try reopening Friends.';
+      });
+    }
+
+    function copyRoomCode(code){
+      try{ navigator.clipboard.writeText(code); }catch{}
+      toast(`📋 Room Code copied: ${code}`);
+    }
+
+    function shareRoomInvite(code){
+      const baseUrl = location.href.split('?')[0];
+      const inviteUrl = `${baseUrl}?room=${code}`;
+      const text = `Join my Ludo Friends match! Room Code: ${code}\n${inviteUrl}`;
+      if(navigator.share){
+        navigator.share({ title:'Ludo King Friends Invite', text, url:inviteUrl }).catch(()=>{});
+        return;
+      }
+      try{ navigator.clipboard.writeText(text); }catch{}
+      toast('📲 Invite link & code copied!');
+    }
+
+    function joinFriendRoom(){
+      const raw = document.getElementById('jcode').value.trim().toUpperCase();
+      if(raw.length < 4){ toast('⚠️ Enter valid 6-letter room code'); return; }
+      if(typeof Peer === 'undefined'){ toast('⚠️ Internet required to join room'); return; }
+
+      const btn = document.getElementById('join-room-btn');
+      const st = document.getElementById('host-wait-status');
+      if(btn) btn.textContent = '⏳ Connecting to room...';
+      if(st) st.textContent = `🔍 Joining Room ${raw}...`;
+
+      cleanupLiveRoom();
+      const guestPeer = new Peer();
+      livePeer = guestPeer;
+
+      guestPeer.on('open', () => {
+        const conn = guestPeer.connect(`ludo-king-live-${raw}`, { reliable:true });
+        liveGuestConn = conn;
+
+        conn.on('open', () => {
+          conn.send({ type:'HELLO', name: profile.name });
+        });
+
+        conn.on('data', msg => {
+          if(!msg || typeof msg !== 'object') return;
+          if(msg.type === 'ROOM_FULL'){
+            toast('❌ Room is full or match already started!');
+            if(st) st.textContent = '❌ Room is full or already started.';
+            if(btn) btn.textContent = '🚀 Join Friend\'s Room';
+          } else if(msg.type === 'LOBBY_UPDATE'){
+            const codeBox = document.getElementById('host-room-code');
+            const shareRow = document.getElementById('host-share-row');
+            const joinSec = document.getElementById('guest-join-section');
+            if(codeBox) codeBox.textContent = msg.code;
+            if(shareRow) shareRow.classList.add('hidden');
+            if(joinSec) joinSec.classList.add('hidden');
+            if(st) st.textContent = `🟢 Joined Room ${msg.code} as ${msg.yourColor.toUpperCase()}! Waiting for Host to start...`;
+            renderLobbySlots(msg.players);
+          } else if(msg.type === 'START_MATCH'){
+            const count = Object.values(msg.seats).filter(s => s.active).length;
+            closeModal();
+            toast(`🎉 Match Started! Your house is ${msg.yourColor.toUpperCase()}!`);
+            begin(msg.seats, `ROOM: ${msg.code} (${count}P)`, { myColor: msg.yourColor, isLiveRoom:true, isHost:false });
+          } else {
+            handleIncomingNetMessage(msg, null);
+          }
+        });
+
+        conn.on('close', () => {
+          if(state && state.isLiveRoom && state.phase !== 'OVER'){
+            toast('⚠️ Host closed the room.');
+          }
+        });
+
+        setTimeout(() => {
+          if(friendsModalActive && (!liveGuestConn || !liveGuestConn.open)){
+            if(btn) btn.textContent = '🚀 Join Friend\'s Room';
+            if(st) st.textContent = `❌ Room ${raw} not found! Check the code.`;
+            toast(`❌ Room ${raw} not found!`);
+          }
+        }, 7000);
+      });
+
+      guestPeer.on('error', () => {
+        if(btn) btn.textContent = '🚀 Join Friend\'s Room';
+        if(st) st.textContent = `❌ Could not connect to Room ${raw}.`;
+        toast('❌ Room not found or closed!');
+      });
+    }
+
+    /* Auto-open Join modal if opened via ?room=XXXXXX invite link */
+    (() => {
+      try {
+        const params = new URLSearchParams(location.search);
+        const r = (params.get('room') || '').trim().toUpperCase();
+        if(r.length >= 4) setTimeout(() => openFriends(r), 400);
+      } catch {}
+    })();
+
     function openRules(){
       showModal(`<div class="modal-title">📜 Ludo Game Rules</div><p style="font-size:13px;line-height:1.6">• Roll a 6 to move a token out of your yard and get a bonus roll.<br>• All 8 Star tiles on the board are Safe Zones—tokens gathered on any Star cannot be captured.<br>• Capture an opponent's token on a non-star tile to send it flying back to its base and earn a bonus roll.<br>• Get all 4 tokens to the center Home triangle to win!</p><button class="btn-gold" onclick="closeModal()">Got It</button>`);
     }
@@ -2047,7 +2042,7 @@
     function toggleVoice(b){b.classList.toggle('active');toast(b.classList.contains('active')?'🎙️ Voice Chat ON!':'🎙️ Voice Chat OFF');}
     function toggleSound(){soundOn=!soundOn;document.getElementById('sound-btn').textContent=soundOn?'🔊':'🔇';document.getElementById('game-sound-btn').textContent=soundOn?'🔊':'🔇';}
     function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;return;}showModal(`<div class="modal-title">📲 Install App</div><p style="font-size:13px;line-height:1.6">Tap the <b>⋮ menu</b> in the top-right corner of Chrome and select <b>Add to Home screen</b> or <b>Install app</b>.</p><button class="btn-gold" onclick="closeModal()">OK</button>`);}
-    function shareGame(){if(navigator.share){navigator.share({title:'Ludo King — '+profile.name,url:location.href}).catch(()=>{});return;}try{navigator.clipboard.writeText(location.href);}catch{}toast('🔗 Share link copied!');}
+    function shareGame(){if(navigator.share){navigator.share({title:'Ludo King — '+profile.name,url:location.href.split('?')[0]}).catch(()=>{});return;}try{navigator.clipboard.writeText(location.href.split('?')[0]);}catch{}toast('🔗 Share link copied!');}
   </script>
 </body>
 </html>
