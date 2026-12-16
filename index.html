@@ -41,9 +41,9 @@
 
     /* Game Screen */
     #game-screen { display:flex; flex-direction:column; justify-content:space-between; gap:4px; flex:1; }
-    .game-header { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-    .room-badge { background:rgba(5,20,56,.88); border:1.5px solid #ffd166; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; color:#ffe66d; }
-    .voice-pill { background:rgba(5,20,56,.88); border:1.5px solid #38bdf8; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; color:#fff; }
+    .game-header { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+    .room-badge { background:rgba(5,20,56,.88); border:1.5px solid #ffd166; border-radius:999px; padding:4px 9px; font-size:10.5px; font-weight:800; color:#ffe66d; }
+    .voice-pill { background:rgba(5,20,56,.88); border:1.5px solid #38bdf8; border-radius:999px; padding:4px 9px; font-size:10.5px; font-weight:700; cursor:pointer; color:#fff; }
     .voice-pill.active { border-color:#22c55e; background:rgba(20,83,45,.92); }
     .pods-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
     .player-pod { flex:1; max-width:175px; height:54px; background:rgba(6,24,64,.9); border:2px solid rgba(255,255,255,.22); border-radius:14px; padding:4px 8px; display:flex; align-items:center; justify-content:space-between; }
@@ -504,6 +504,7 @@
       <div class="game-header">
         <button class="icon-btn" onclick="goHome()">🏠</button>
         <div class="room-badge" id="room-label">OFFLINE MATCH</div>
+        <button class="icon-btn hidden" id="sync-btn" onclick="manualResync()" title="Sync Board">🔄</button>
         <button class="voice-pill" onclick="toggleVoice(this)">🎙️ Voice</button>
         <button class="icon-btn" id="game-sound-btn" onclick="toggleSound()">🔊</button>
       </div>
@@ -1008,7 +1009,7 @@
       red:[[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]]
     };
     const GOAL={red:[7.85,7],green:[7,6.15],yellow:[6.15,7],blue:[7,7.85]};
-    let soundOn=true, actx=null, state=null, busy=false, deferredPrompt=null, victoryAnimId=null, fireworkTimer=null;
+    let soundOn=true, actx=null, state=null, busy=false, busyAt=0, deferredPrompt=null, victoryAnimId=null, fireworkTimer=null;
     let livePeer=null, liveGuestConn=null, hostPeers=[], hostRoomCode='', hostGameStarted=false, friendsModalActive=false;
     let netQueue=[];
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
@@ -1017,8 +1018,20 @@
 
     function setBusy(v){
       busy = v;
+      busyAt = v ? performance.now() : 0;
       if(!busy) drainNetQueue();
     }
+
+    /* Watchdog ensures busy lock can NEVER freeze the game after 3-4 turns */
+    setInterval(()=>{
+      if(busy && busyAt && (performance.now() - busyAt > 2400)){
+        busy = false;
+        busyAt = 0;
+        if(state) render();
+        drainNetQueue();
+      }
+    }, 600);
+
     function enqueueNetAction(fn){
       if(!busy){
         fn();
@@ -1416,7 +1429,6 @@
       }
     }
 
-    /* Broadcast / Forward Network Messages across 2–4 Players */
     function sendNet(payload, excludeConn = null){
       if(!state || !state.isLiveRoom) return;
       if(state.isHost){
@@ -1430,16 +1442,31 @@
       }
     }
 
-    function sendFullSync(){
+    function broadcastFullSync(){
       if(!state || !state.isLiveRoom || !state.isHost) return;
       sendNet({
         type: 'SYNC_STATE',
-        pawns: state.pawns,
+        seq: state.seq,
+        pawns: JSON.parse(JSON.stringify(state.pawns)),
         turn: state.turn,
         phase: state.phase,
         dice: state.dice,
         sixes: state.sixes
       });
+    }
+
+    function manualResync(){
+      if(!state || !state.isLiveRoom) return;
+      setBusy(false);
+      netQueue = [];
+      if(state.isHost){
+        broadcastFullSync();
+        render();
+        toast('🔄 Board synced to all players!');
+      } else {
+        sendNet({ type:'REQ_SYNC' });
+        toast('🔄 Requesting latest board sync...');
+      }
     }
 
     function sendChatEmoji(emojiTxt){
@@ -1517,19 +1544,28 @@
       }
     }
 
-    function rollDice(col,isRemoteOrCpu=false,forcedVal=null){
+    function rollDice(col,isRemoteOrCpu=false,forcedVal=null,inSeq=null){
       if(!state||busy||state.phase!=='ROLL'||col!==curColor())return;
-      if((state.seats[col].cpu||state.seats[col].remote)&&!isRemoteOrCpu)return;
+      const isLocalHuman = !state.seats[col].cpu && !state.seats[col].remote;
+      if(!isLocalHuman && !isRemoteOrCpu)return;
+
       setBusy(true);
       const val=forcedVal!==null?forcedVal:(Math.floor(Math.random()*6)+1);
-      if(!isRemoteOrCpu && state.isLiveRoom){
-        sendNet({ type:'ROLL', col, val });
+      if(inSeq!==null){
+        state.seq = Math.max(state.seq, inSeq);
+      } else {
+        state.seq += 1;
       }
+
+      if(isLocalHuman && state.isLiveRoom){
+        sendNet({ type:'ROLL', col, val, seq: state.seq });
+      }
+
       const rot={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]}[val];
       const cb=document.getElementById(`cube-${col}`), st=performance.now();
       for(let i=0;i<4;i++)tone(240+i*60,'triangle',.05,.12,i*.05);
       (function anim(now){
-        const t=Math.min(1,(now-st)/450), e=1-Math.pow(1-t,3);
+        const t=Math.min(1,(now-st)/420), e=1-Math.pow(1-t,3);
         cb.style.transform=`rotateX(${(1-e)*720+rot[0]}deg) rotateY(${(1-e)*540+rot[1]}deg)`;
         if(t<1)requestAnimationFrame(anim);
         else{
@@ -1540,7 +1576,9 @@
             if(state.sixes===3){
               toast('Three 6s in a row! Turn skipped');
               setBusy(false);
-              nextTurn();
+              if(isLocalHuman || state.seats[col].cpu || !state.isLiveRoom){
+                advanceTurnAndBroadcast();
+              }
               return;
             }
           } else state.sixes=0;
@@ -1548,10 +1586,14 @@
           const m=movableList(col,val);
           if(!m.length){
             setBusy(false);
-            setTimeout(()=>{
-              if(state && curColor()===col && !busy) nextTurn();
-            }, 380);
-          } else if(m.length===1&&!state.seats[col].cpu&&!state.seats[col].remote){
+            if(isLocalHuman || state.seats[col].cpu || !state.isLiveRoom){
+              setTimeout(()=>{
+                if(state && curColor()===col && state.phase==='ROLL' && !busy){
+                  advanceTurnAndBroadcast();
+                }
+              }, 340);
+            }
+          } else if(m.length===1 && isLocalHuman){
             state.phase='MOVE';
             render();
             setBusy(false);
@@ -1559,7 +1601,7 @@
               if(state && curColor()===col && state.phase==='MOVE' && !busy){
                 movePawn(col,m[0],false);
               }
-            }, 260);
+            }, 240);
           } else {
             state.phase='MOVE';
             setBusy(false);
@@ -1569,22 +1611,35 @@
       })(st);
     }
 
-    function nextTurn(){
-      state.sixes=0;
-      state.phase='ROLL';
-      state.turn=(state.turn+1)%state.active.length;
+    function advanceTurnAndBroadcast(){
+      state.seq += 1;
+      state.sixes = 0;
+      state.phase = 'ROLL';
+      state.turn = (state.turn + 1) % state.active.length;
+      if(state.isLiveRoom){
+        sendNet({ type:'NEXT_TURN', turn: state.turn, seq: state.seq });
+        if(state.isHost) broadcastFullSync();
+      }
       render();
-      sendFullSync();
     }
 
-    function movePawn(col,idx,isRemoteOrCpu=false){
+    function movePawn(col,idx,isRemoteOrCpu=false,inSeq=null){
       if(!state||busy||state.phase!=='MOVE'||col!==curColor())return;
-      if((state.seats[col].cpu||state.seats[col].remote)&&!isRemoteOrCpu)return;
+      const isLocalHuman = !state.seats[col].cpu && !state.seats[col].remote;
+      if(!isLocalHuman && !isRemoteOrCpu)return;
       if(!movableList(col,state.dice).includes(idx))return;
+
       setBusy(true);
-      if(!isRemoteOrCpu && state.isLiveRoom){
-        sendNet({ type:'MOVE', col, idx });
+      if(inSeq!==null){
+        state.seq = Math.max(state.seq, inSeq);
+      } else {
+        state.seq += 1;
       }
+
+      if(isLocalHuman && state.isLiveRoom){
+        sendNet({ type:'MOVE', col, idx, seq: state.seq });
+      }
+
       const curS=state.pawns[col][idx], tgt=curS===-1?0:curS+state.dice;
       const pts=[getPos(col,curS,idx)];
       if(curS===-1)pts.push(getPos(col,0,idx));
@@ -1608,7 +1663,7 @@
           if(tgt>=0&&tgt<=50){
             const g=(OFFSET[col]+tgt)%52;
             if(SAFE.has(g)){
-              if(!state.seats[col].cpu&&!state.seats[col].remote)toast('⭐ Safe Star Zone!');
+              if(isLocalHuman)toast('⭐ Safe Star Zone!');
             } else {
               const [capR, capC]=TRACK[g];
               state.active.forEach(op=>{if(op!==col)state.pawns[op].forEach((os,oi)=>{if(os>=0&&os<=50&&(OFFSET[op]+os)%52===g){
@@ -1631,10 +1686,11 @@
                 state.pawns[op][oi]=-1;
                 pending--;
                 if(pending===0){
+                  state.seq += 1;
                   state.phase='ROLL';
                   setBusy(false);
                   render();
-                  sendFullSync();
+                  if(state.isHost) broadcastFullSync();
                 }
               });
             });
@@ -1643,9 +1699,10 @@
 
           if(state.pawns[col].every(s=>s===56)){
             state.phase='OVER';try{localStorage.removeItem('ludo_save');}catch{}
+            state.seq += 1;
             setBusy(false);
             render();
-            sendFullSync();
+            if(state.isHost) broadcastFullSync();
             profile.played++;
             const isUserWin=(col===myColor());
             if(isUserWin){
@@ -1657,20 +1714,28 @@
             setTimeout(()=>showChampionshipVictory(state.seats[col].name, isUserWin), 320);
             return;
           }
+
           if(bonus){
+            state.seq += 1;
             state.phase='ROLL';
             setBusy(false);
             render();
-            sendFullSync();
+            if(state.isHost) broadcastFullSync();
           } else {
             setBusy(false);
-            nextTurn();
+            if(isLocalHuman || state.seats[col].cpu || !state.isLiveRoom){
+              advanceTurnAndBroadcast();
+            } else {
+              /* Remote player's non-bonus move finished; prepare ROLL for next turn while awaiting NEXT_TURN */
+              state.phase = 'ROLL';
+              render();
+            }
           }
           return;
         }
         const [r1,c1]=pts[seg],[r2,c2]=pts[seg+1],st=performance.now();tone(440+seg*30,'sine',.06,.13);
         (function f(now){
-          const t=Math.min(1,(now-st)/110),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+          const t=Math.min(1,(now-st)/105),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
           el.style.left=`${((c1+(c2-c1)*e+.5)/15)*100}%`; el.style.top=`${((r1+(r2-r1)*e+.5)/15)*100}%`;
           if(t<1)requestAnimationFrame(f);else{seg++;step();}
         })(st);
@@ -1681,6 +1746,7 @@
       const pawns={};COLORS.forEach(c=>pawns[c]=[-1,-1,-1,-1]);
       netQueue=[];
       busy=false;
+      busyAt=0;
       state={
         seats,
         active:COLORS.filter(c=>seats[c].active),
@@ -1688,6 +1754,7 @@
         dice:6,
         phase:'ROLL',
         sixes:0,
+        seq:0,
         pawns,
         label,
         myColor:opts.myColor||'red',
@@ -1695,6 +1762,7 @@
         isHost:!!opts.isHost
       };
       document.getElementById('room-label').textContent=label;
+      document.getElementById('sync-btn').classList.toggle('hidden', !state.isLiveRoom);
       document.getElementById('home-screen').classList.add('hidden');
       document.getElementById('game-screen').classList.remove('hidden');
       render();
@@ -1708,7 +1776,7 @@
     function checkSave(){try{document.getElementById('resume-btn').classList.toggle('hidden',!localStorage.getItem('ludo_save'));}catch{}}
     checkSave(); syncProfileUI();
 
-    function resumeGame(){try{const s=localStorage.getItem('ludo_save');if(s){state=JSON.parse(s);document.getElementById('room-label').textContent=state.label;document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();}}catch{}}
+    function resumeGame(){try{const s=localStorage.getItem('ludo_save');if(s){state=JSON.parse(s);state.seq=state.seq||0;document.getElementById('room-label').textContent=state.label;document.getElementById('sync-btn').classList.add('hidden');document.getElementById('home-screen').classList.add('hidden');document.getElementById('game-screen').classList.remove('hidden');render();}}catch{}}
     function startOnline(){begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Riya (Online)'},blue:{active:false,cpu:true,name:'Blue'}},'ONLINE 1v1',{myColor:'red'});}
     function openCpu(){
       showModal(`<div class="modal-title">🤖 COMPUTER MATCH</div><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:false,cpu:true,name:'Green'},yellow:{active:true,cpu:true,name:'Computer'},blue:{active:false,cpu:true,name:'Blue'}},'VS COMPUTER',{myColor:'red'})">1 vs 1 (${profile.name} vs CPU)</button><button class="btn-gold" onclick="closeModal();begin({red:{active:true,cpu:false,name:profile.name},green:{active:true,cpu:true,name:'CPU Green'},yellow:{active:true,cpu:true,name:'CPU Yellow'},blue:{active:true,cpu:true,name:'CPU Blue'}},'4P VS CPU',{myColor:'red'})">1 vs 3 (4 Players)</button>`);
@@ -1724,7 +1792,7 @@
       closeModal();begin(seats,`OFFLINE ${act.length}P`,{myColor:'red'});
     }
 
-    /* MULTI-PLAYER (2 TO 4 FRIENDS) LIVE ROOM CODE SYSTEM — SEPARATE HOUSES & NO EXTRA CPU */
+    /* MULTI-PLAYER (2 TO 4 FRIENDS) LIVE ROOM CODE SYSTEM */
     const GUEST_SEAT_ORDER = ['yellow', 'green', 'blue'];
 
     function cleanupLiveRoom(){
@@ -1796,15 +1864,34 @@
 
     function handleIncomingNetMessage(msg, senderConn = null){
       if(!msg || typeof msg !== 'object') return;
+      if(msg.type === 'REQ_SYNC'){
+        if(state && state.isHost) broadcastFullSync();
+        return;
+      }
       if(msg.type === 'ROLL'){
         if(state && state.isHost && senderConn) sendNet(msg, senderConn);
-        enqueueNetAction(() => rollDice(msg.col, true, msg.val));
+        enqueueNetAction(() => rollDice(msg.col, true, msg.val, msg.seq));
       } else if(msg.type === 'MOVE'){
         if(state && state.isHost && senderConn) sendNet(msg, senderConn);
-        enqueueNetAction(() => movePawn(msg.col, msg.idx, true));
+        enqueueNetAction(() => movePawn(msg.col, msg.idx, true, msg.seq));
+      } else if(msg.type === 'NEXT_TURN'){
+        if(state && state.isHost && senderConn) sendNet(msg, senderConn);
+        enqueueNetAction(() => {
+          if(!state) return;
+          if(typeof msg.seq === 'number' && msg.seq < state.seq) return;
+          if(typeof msg.seq === 'number') state.seq = msg.seq;
+          state.sixes = 0;
+          state.phase = 'ROLL';
+          state.turn = typeof msg.turn === 'number' ? msg.turn : ((state.turn + 1) % state.active.length);
+          render();
+          if(state.isHost) broadcastFullSync();
+        });
       } else if(msg.type === 'SYNC_STATE'){
         enqueueNetAction(() => {
           if(!state || state.isHost) return;
+          /* Never overwrite a newer local sequence with a stale snapshot */
+          if(typeof msg.seq === 'number' && msg.seq < state.seq) return;
+          if(typeof msg.seq === 'number') state.seq = msg.seq;
           state.pawns = msg.pawns;
           state.turn = msg.turn;
           state.phase = msg.phase;
@@ -1826,7 +1913,6 @@
       const byColor = {};
       players.forEach(p => byColor[p.color] = p);
 
-      /* Build Host's local seats (only joined friends are active; zero CPU bots!) */
       const hostSeats = {};
       COLORS.forEach(c => {
         const p = byColor[c];
@@ -1835,7 +1921,6 @@
           : { active:false, cpu:false, remote:false, name:c.toUpperCase() };
       });
 
-      /* Send each joined friend their exact seat color & all player names */
       hostPeers.forEach(hp => {
         const guestSeats = {};
         COLORS.forEach(c => {
