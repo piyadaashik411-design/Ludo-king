@@ -547,11 +547,11 @@
       </div>
     </div>
 
-    <!-- ========== PASTE YOUR AD CODE BELOW ========== -->
+    <!-- ========== PASTE YOUR BANNER AD CODE BELOW (320x50) ========== -->
     <div class="ad-banner-box" id="ad-banner-slot">
       <div class="ad-placeholder">📢 Paste your Adsterra / Monetag Banner Ad code here (320×50)</div>
     </div>
-    <!-- ========== END AD CODE ========== -->
+    <!-- ========== END BANNER AD CODE ========== -->
   </div>
 
   <!-- ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE -->
@@ -657,6 +657,14 @@
   </div>
 
   <script>
+    /* ========== PASTE YOUR ADSTERRA / MONETAG DIRECT LINKS BELOW ========== */
+    const AD_CONFIG = {
+      freeSpinDirectLink: '',   // Paste Direct Link URL for Free Spin here (e.g. 'https://...')
+      diamondDirectLink: '',    // Paste Direct Link URL for +100 Diamonds here (e.g. 'https://...')
+      rewardWaitSeconds: 5      // Countdown seconds before reward unlocks
+    };
+    /* ========== END AD DIRECT LINKS ========== */
+
     const AVATARS = [
       `<svg viewBox="0 0 100 100" width="100%" height="100%">
         <rect width="100" height="100" fill="#6d28d9"/>
@@ -979,10 +987,59 @@
         } else { toast('⚠️ Invalid backup code'); }
       } catch { toast('⚠️ Invalid backup code'); }
     }
+
+    /* Rewarded Direct Link Ad Handler for Free Spin & +100 Diamonds */
+    let rewardTimerId = null;
+    function triggerRewardedAd(adUrl, rewardTitle, onReward) {
+      const cleanUrl = (adUrl || '').trim();
+      if (!cleanUrl || !cleanUrl.startsWith('http')) {
+        onReward();
+        return;
+      }
+      try { window.open(cleanUrl, '_blank', 'noopener,noreferrer'); } catch {}
+      let left = Math.max(2, Number(AD_CONFIG.rewardWaitSeconds) || 5);
+      if (rewardTimerId) { clearInterval(rewardTimerId); rewardTimerId = null; }
+      showModal(`
+        <div class="modal-title">🎁 ${rewardTitle}</div>
+        <p style="font-size:12.5px;text-align:center;color:#e0f2fe;line-height:1.5;margin-bottom:8px;">
+          Sponsor ad opened! Please wait <b id="ad-sec-left" style="color:#fde047;font-size:16px;">${left}</b> seconds to claim your reward.
+        </p>
+        <button class="btn-gold" id="ad-claim-btn" disabled style="opacity:0.55;cursor:not-allowed;">⏳ Please wait (${left}s)...</button>
+      `);
+      rewardTimerId = setInterval(() => {
+        left -= 1;
+        const secEl = document.getElementById('ad-sec-left');
+        const btnEl = document.getElementById('ad-claim-btn');
+        if (!btnEl) {
+          clearInterval(rewardTimerId);
+          rewardTimerId = null;
+          return;
+        }
+        if (left > 0) {
+          if (secEl) secEl.textContent = left;
+          btnEl.textContent = `⏳ Please wait (${left}s)...`;
+        } else {
+          clearInterval(rewardTimerId);
+          rewardTimerId = null;
+          if (secEl) secEl.textContent = '0';
+          btnEl.disabled = false;
+          btnEl.style.opacity = '1';
+          btnEl.style.cursor = 'pointer';
+          btnEl.textContent = '🎉 Claim Reward Now!';
+          btnEl.onclick = () => {
+            closeModal();
+            onReward();
+          };
+        }
+      }, 1000);
+    }
+
     function claimDiamonds() {
-      profile.diamonds += 100;
-      saveProfile();
-      toast('💎 +100 Diamonds added!');
+      triggerRewardedAd(AD_CONFIG.diamondDirectLink, '+100 Diamonds Bonus', () => {
+        profile.diamonds += 100;
+        saveProfile();
+        toast('💎 +100 Diamonds added!');
+      });
     }
 
     /* Core Ludo Engine */
@@ -1022,7 +1079,6 @@
       if(!busy) drainNetQueue();
     }
 
-    /* Watchdog ensures busy lock can NEVER freeze the game after 3-4 turns */
     setInterval(()=>{
       if(busy && busyAt && (performance.now() - busyAt > 2400)){
         busy = false;
@@ -1333,7 +1389,11 @@
 
     function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2300);}
     function showModal(h){document.getElementById('modal-content').innerHTML=h;document.getElementById('modal-backdrop').classList.remove('hidden');}
-    function closeModal(){friendsModalActive=false;document.getElementById('modal-backdrop').classList.add('hidden');}
+    function closeModal(){
+      friendsModalActive=false;
+      if(rewardTimerId){clearInterval(rewardTimerId);rewardTimerId=null;}
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
     function handleModalBackdropClick(){
       if(friendsModalActive) cleanupLiveRoom();
       closeModal();
@@ -1726,7 +1786,6 @@
             if(isLocalHuman || state.seats[col].cpu || !state.isLiveRoom){
               advanceTurnAndBroadcast();
             } else {
-              /* Remote player's non-bonus move finished; prepare ROLL for next turn while awaiting NEXT_TURN */
               state.phase = 'ROLL';
               render();
             }
@@ -1889,7 +1948,6 @@
       } else if(msg.type === 'SYNC_STATE'){
         enqueueNetAction(() => {
           if(!state || state.isHost) return;
-          /* Never overwrite a newer local sequence with a stale snapshot */
           if(typeof msg.seq === 'number' && msg.seq < state.seq) return;
           if(typeof msg.seq === 'number') state.seq = msg.seq;
           state.pawns = msg.pawns;
@@ -2111,7 +2169,6 @@
       });
     }
 
-    /* Auto-open Join modal if opened via ?room=XXXXXX invite link */
     (() => {
       try {
         const params = new URLSearchParams(location.search);
@@ -2123,7 +2180,14 @@
     function openRules(){
       showModal(`<div class="modal-title">📜 Ludo Game Rules</div><p style="font-size:13px;line-height:1.6">• Roll a 6 to move a token out of your yard and get a bonus roll.<br>• All 8 Star tiles on the board are Safe Zones—tokens gathered on any Star cannot be captured.<br>• Capture an opponent's token on a non-star tile to send it flying back to its base and earn a bonus roll.<br>• Get all 4 tokens to the center Home triangle to win!</p><button class="btn-gold" onclick="closeModal()">Got It</button>`);
     }
-    function spinWheel(){const w=[250,500,1000][Math.floor(Math.random()*3)];profile.coins+=w;saveProfile();toast(`🎡 +${w} Coins!`);}
+    function spinWheel(){
+      triggerRewardedAd(AD_CONFIG.freeSpinDirectLink, 'Free Coin Spin', () => {
+        const w=[250,500,1000][Math.floor(Math.random()*3)];
+        profile.coins+=w;
+        saveProfile();
+        toast(`🎡 +${w} Coins!`);
+      });
+    }
     function toggleVoice(b){b.classList.toggle('active');toast(b.classList.contains('active')?'🎙️ Voice Chat ON!':'🎙️ Voice Chat OFF');}
     function toggleSound(){soundOn=!soundOn;document.getElementById('sound-btn').textContent=soundOn?'🔊':'🔇';document.getElementById('game-sound-btn').textContent=soundOn?'🔊':'🔇';}
     function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;return;}showModal(`<div class="modal-title">📲 Install App</div><p style="font-size:13px;line-height:1.6">Tap the <b>⋮ menu</b> in the top-right corner of Chrome and select <b>Add to Home screen</b> or <b>Install app</b>.</p><button class="btn-gold" onclick="closeModal()">OK</button>`);}
