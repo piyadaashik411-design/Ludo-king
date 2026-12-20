@@ -1,6 +1,6 @@
 {
-  "name": "MoonRio Ludo",
-  "short_name": "MoonRio Ludo",
+  "name": "Ludo Mooj",
+  "short_name": "Ludo Mooj",
   "description": "Classic 2-4 Player Ludo Game",
   "start_url": "./index.html",
   "scope": "./",
@@ -13,7 +13,13 @@
       "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
