@@ -95,16 +95,18 @@
     .capture-trail-dot { position:absolute; width:10px; height:10px; border-radius:50%; pointer-events:none; animation:trailFade .45s ease-out forwards; }
     @keyframes trailFade { 0%{transform:translate(-50%,-50%) scale(1.1);opacity:.9} 100%{transform:translate(-50%,-50%) scale(.1);opacity:0} }
 
+    /* Glossy Silver-White Teardrop Pin Pawns */
     #pawn-layer { position:absolute; inset:0; pointer-events:none; z-index:10; }
-    .pawn-unit { position:absolute; width:7.6%; height:7.6%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)); transition:left .18s ease,top .18s ease; touch-action:manipulation; z-index:11; }
+    .pawn-unit { position:absolute; width:7.2%; height:8.64%; transform:translate(-50%,-62%); pointer-events:auto; cursor:pointer; display:grid; place-items:center; filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); transition:left .18s ease,top .18s ease; touch-action:manipulation; z-index:11; }
+    .pawn-unit.in-yard { width:8%; height:9.6%; transform:translate(-50%,-50%); }
     .pawn-unit.movable { z-index:18; }
-    .pawn-ring { position:absolute; bottom:-3px; width:96%; height:96%; border-radius:50%; border:2.5px dashed #1e293b; opacity:0; pointer-events:none; }
+    .pawn-ring { position:absolute; top:0%; width:88%; aspect-ratio:1/1; border-radius:50%; border:2.5px dashed #1e293b; box-shadow:0 0 0 1.5px rgba(255,255,255,.85); opacity:0; pointer-events:none; }
     .pawn-unit.movable .pawn-ring { opacity:1; animation:spin 1.4s linear infinite; }
-    @keyframes spin { from{transform:rotate(0deg) scale(1.12)} to{transform:rotate(360deg) scale(1.12)} }
+    @keyframes spin { from{transform:rotate(0deg) scale(1.08)} to{transform:rotate(360deg) scale(1.08)} }
     .emoji-bar { display:flex; justify-content:center; gap:8px; }
     .emoji-btn { background:rgba(6,24,64,.88); border:1.5px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; color:#fff; }
 
-    /* ULTRA-HIGH CELEBRITY GRAND VICTORY STAGE */
+    /* GRAND VICTORY STAGE */
     #victory-stage { position:fixed; inset:0; background:radial-gradient(circle at 50% 42%,rgba(30,58,138,.94) 0%,rgba(4,12,38,.98) 78%); z-index:400; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; overflow:hidden; }
     #victory-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
     #victory-sky-layer { position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden; }
@@ -427,8 +429,13 @@
     const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
     const COLORS = ['red', 'green', 'yellow', 'blue'];
     const COLOR_HEX = { red:'#ee1c25', green:'#009933', yellow:'#ffd500', blue:'#0088ee' };
-    const COLOR_DARK = { red:'#991b1b', green:'#14532d', yellow:'#a16207', blue:'#1e3a8a' };
     const COLOR_NAME = { red:'Red', green:'Green', yellow:'Yellow', blue:'Blue' };
+    const PAWN_PALETTE = {
+      red:    { hi:'#ff8a8a', mid:'#ef1f26', lo:'#8f0f15', rim:'#5c0b0e' },
+      green:  { hi:'#6ee787', mid:'#00a63a', lo:'#085222', rim:'#063b18' },
+      yellow: { hi:'#fff3a1', mid:'#f5c400', lo:'#9c6b00', rim:'#6b4900' },
+      blue:   { hi:'#7fd4ff', mid:'#0088ee', lo:'#143a8a', rim:'#0d2559' }
+    };
     const HOME_POS = 56;
     const XP_PER_LEVEL = 180;
 
@@ -689,12 +696,11 @@
       try { document.execCommand('copy'); toast(msg); } catch { toast('Copy failed'); }
       ta.remove();
     }
-    // Only register Service Worker on real web host, never inside Capacitor APK
     if ('serviceWorker' in navigator && !isNativeApp && location.protocol === 'https:' && !location.hostname.includes('localhost')) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
-    /* ========== REWARDED DIRECT-LINK ADS (FREE SPIN & DIAMONDS) ========== */
+    /* ========== REWARDED DIRECT-LINK ADS ========== */
     let rewardInterval = null;
     function startRewardFlow(title, directUrl, onUnlock) {
       const wait = Math.max(1, Number(AD_CONFIG.rewardWaitSeconds) || 5);
@@ -899,7 +905,7 @@
       cube.style.transform = `rotateX(${turns}deg) rotateY(${turns}deg) ${FACE_ROT[val]}`;
     }
 
-    /* ========== BOARD, PAWNS & EFFECTS ========== */
+    /* ========== BOARD, GLOSSY PIN PAWNS & EFFECTS ========== */
     function buildBoard() {
       const grid = $('board-grid'); if (!grid) return;
       const html = [];
@@ -924,11 +930,34 @@
       grid.innerHTML = html.join('');
     }
 
-    function pawnSvg(color) {
-      return `<svg viewBox="0 0 40 48" width="100%" height="100%">
-        <path d="M20 46 C20 46 4 29 4 17 A16 16 0 1 1 36 17 C36 29 20 46 20 46 Z" fill="${COLOR_HEX[color]}" stroke="#fff" stroke-width="3"/>
-        <circle cx="20" cy="17" r="7.5" fill="#fff" stroke="${COLOR_DARK[color]}" stroke-width="2"/>
-        <circle cx="17" cy="14" r="2.2" fill="rgba(255,255,255,.8)"/>
+    function pawnSvg(color, idx = 0) {
+      const p = PAWN_PALETTE[color] || PAWN_PALETTE.red;
+      const uid = `pn_${color}_${idx}`;
+      return `<svg viewBox="0 0 40 48" width="100%" height="100%" style="overflow:visible">
+        <defs>
+          <linearGradient id="${uid}o" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="40%" stop-color="#f1f5f9"/>
+            <stop offset="72%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+          <linearGradient id="${uid}b" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#94a3b8"/>
+            <stop offset="50%" stop-color="#e2e8f0"/>
+            <stop offset="100%" stop-color="#ffffff"/>
+          </linearGradient>
+          <radialGradient id="${uid}c" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="${p.hi}"/>
+            <stop offset="38%" stop-color="${p.mid}"/>
+            <stop offset="100%" stop-color="${p.lo}"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="20" cy="44.8" rx="6" ry="2.2" fill="rgba(0,0,0,0.34)"/>
+        <path d="M20 44 C15.5 35.5 5 26.5 5 17.5 A15 15 0 1 1 35 17.5 C35 26.5 24.5 35.5 20 44 Z" fill="url(#${uid}o)" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+        <circle cx="20" cy="17.5" r="10.9" fill="url(#${uid}b)"/>
+        <circle cx="20" cy="17.5" r="8.8" fill="url(#${uid}c)" stroke="${p.rim}" stroke-width="0.9"/>
+        <ellipse cx="17.2" cy="14" rx="2.7" ry="1.8" transform="rotate(-28 17.2 14)" fill="rgba(255,255,255,0.9)"/>
+        <circle cx="23.2" cy="21.4" r="1" fill="rgba(255,255,255,0.4)"/>
       </svg>`;
     }
 
@@ -1028,7 +1057,6 @@
       const canAct = game.rolled && !game.moving && !game.rolling && isMyTurnLocally(cur);
       const movable = canAct ? getLegalMoves(cur, game.dice) : [];
 
-      // Group pawns on same board coordinates so stacked tokens spread slightly
       const groups = {};
       game.activeColors.forEach(c => {
         game.pawns[c].forEach((pos, idx) => {
@@ -1052,9 +1080,10 @@
               l += (p - (arr.length - 1) / 2) * 2.1;
             }
           }
+          const inYard = (pos === -1);
           const isMov = (c === cur && movable.includes(idx));
-          out.push(`<div class="pawn-unit ${isMov?'movable':''}" style="top:${t}%;left:${l}%;" onclick="onPawnTap('${c}',${idx})">
-            <div class="pawn-ring"></div>${pawnSvg(c)}
+          out.push(`<div class="pawn-unit ${inYard?'in-yard':''} ${isMov?'movable':''}" style="top:${t}%;left:${l}%;" onclick="onPawnTap('${c}',${idx})">
+            <div class="pawn-ring"></div>${pawnSvg(c, idx)}
           </div>`);
         });
       });
@@ -1210,7 +1239,6 @@
       renderAll();
       if ((game.mode === 'friends' || game.mode === 'online') && game.isHost) broadcastState();
 
-      // CPU chooses move
       if (game.mode === 'cpu' && game.cpuSeats.includes(color)) {
         const tok = matchToken;
         setTimeout(() => {
@@ -1220,7 +1248,6 @@
         return;
       }
 
-      // Auto-move when only 1 legal move belongs to current local player
       if (moves.length === 1 && isMyTurnLocally(color) && (game.mode !== 'friends' && game.mode !== 'online' || game.isHost)) {
         const tok = matchToken;
         setTimeout(() => {
@@ -1273,7 +1300,6 @@
       let fx = null;
       const isMe = (game.mode === 'pass' ? color === 'red' : (game.mode === 'cpu' ? !game.cpuSeats.includes(color) : color === game.myColor));
 
-      // Reached Home!
       if (pos === HOME_POS) {
         extraTurn = true;
         playSfx('home');
@@ -1281,9 +1307,7 @@
         spawnHomeFx(t, l);
         fx = { type:'HOME', t, l, color };
         if (isMe) addXp(20);
-      }
-      // Capture check (only on main track & non-safe cells)
-      else if (pos >= 0 && pos <= 50) {
+      } else if (pos >= 0 && pos <= 50) {
         const gIdx = getGlobalTrackIdx(color, pos);
         if (!SAFE_GLOBAL.has(gIdx)) {
           game.activeColors.forEach(opp => {
@@ -1316,7 +1340,6 @@
 
       game.moving = false;
 
-      // Win check
       if (game.pawns[color].every(p => p >= HOME_POS)) {
         game.winner = color;
         clearOfflineMatch();
@@ -1692,7 +1715,7 @@
       else if (data.type === 'ASSIGN') { game.myColor = data.color; game.roomCode = data.code; lobbyMax = data.max; }
       else if (data.type === 'LOBBY') { lobbyMax = data.max; lobbySeats = data.seats; game.roomCode = data.code; renderLobbyModal(); }
       else if (data.type === 'STATE') {
-        if (data.seq <= game.lastAppliedSeq && game.active) return; // Ignore stale out-of-order packets
+        if (data.seq <= game.lastAppliedSeq && game.active) return;
         if (game.active && data.seq > game.lastAppliedSeq + 1) sendToHost({ type:'SYNC_REQ' });
         game.lastAppliedSeq = data.seq;
         const wasActive = game.active;
