@@ -40,6 +40,71 @@ jobs:
           npx cap init "MoonRio Ludo" "com.moonrio.ludo" --web-dir www
           npx cap add android
 
+      - name: Generate Android App Icons
+        run: |
+          if [ -f www/icon.png ]; then
+            python3 -m venv /tmp/iconvenv
+            /tmp/iconvenv/bin/pip install -q pillow
+            /tmp/iconvenv/bin/python - <<'EOF'
+          import os, re, glob
+          from PIL import Image, ImageDraw
+
+          src = Image.open("www/icon.png").convert("RGBA")
+          w, h = src.size
+          side = min(w, h)
+          left, top = (w - side) // 2, (h - side) // 2
+          sq = src.crop((left, top, left + side, top + side))
+
+          resample = getattr(Image, "Resampling", Image).LANCZOS
+          r, g, b, a = sq.getpixel((0, 0))
+          bg_rgb = (r, g, b) if a > 200 else (11, 46, 110)
+          bg_hex = f"#{bg_rgb[0]:02x}{bg_rgb[1]:02x}{bg_rgb[2]:02x}"
+
+          res_dir = "android/app/src/main/res"
+          densities = {
+              "mipmap-mdpi":    (48, 108),
+              "mipmap-hdpi":    (72, 162),
+              "mipmap-xhdpi":   (96, 216),
+              "mipmap-xxhdpi":  (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+
+              base = Image.new("RGBA", (legacy_sz, legacy_sz), bg_rgb + (255,))
+              base.alpha_composite(sq.resize((legacy_sz, legacy_sz), resample))
+              base.convert("RGB").save(os.path.join(out_dir, "ic_launcher.png"))
+
+              mask = Image.new("L", (legacy_sz, legacy_sz), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, legacy_sz - 1, legacy_sz - 1), fill=255)
+              rnd = Image.new("RGBA", (legacy_sz, legacy_sz), (0, 0, 0, 0))
+              rnd.paste(base, (0, 0), mask)
+              rnd.save(os.path.join(out_dir, "ic_launcher_round.png"))
+
+              fg = Image.new("RGBA", (fg_sz, fg_sz), (0, 0, 0, 0))
+              inner_sz = int(fg_sz * 0.72)
+              inner = sq.resize((inner_sz, inner_sz), resample)
+              off = (fg_sz - inner_sz) // 2
+              fg.alpha_composite(inner, (off, off))
+              fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          for xml_path in glob.glob(os.path.join(res_dir, "values", "*.xml")):
+              txt = open(xml_path, "r", encoding="utf-8").read()
+              if 'name="ic_launcher_background"' in txt:
+                  new_txt = re.sub(
+                      r'(<color\s+name="ic_launcher_background">).*?(</color>)',
+                      rf'\1{bg_hex}\2',
+                      txt
+                  )
+                  if new_txt != txt:
+                      open(xml_path, "w", encoding="utf-8").write(new_txt)
+
+          print(f"Android icons generated from www/icon.png (bg={bg_hex})")
+          EOF
+          fi
+
       - name: Add Microphone & Audio Permissions
         run: |
           python3 - <<'EOF'
@@ -58,9 +123,6 @@ jobs:
               xml = xml.replace("</manifest>", to_add + "\n</manifest>", 1)
               with open(path, "w", encoding="utf-8") as f:
                   f.write(xml)
-
-          print("=== AndroidManifest.xml ===")
-          print(xml)
           EOF
 
       - name: Build Debug APK
