@@ -6,11 +6,12 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -26,23 +27,47 @@ jobs:
           mkdir -p www
           cp index.html www/
           if [ -f manifest.json ]; then cp manifest.json www/; fi
-          if [ -f sw.js ]; then cp sw.js www/; fi
-          if [ -f icon.png ]; then cp icon.png www/; fi
+          if [ -f icon.png ]; then
+            cp icon.png www/icon.png
+          elif [ -f A.png ]; then
+            cp A.png www/icon.png
+          fi
 
-      - name: Initialize Capacitor Android
+      - name: Initialize Capacitor and Add Android
         run: |
           npm init -y
-          npm install @capacitor/core@^8 @capacitor/android@^8
-          npm install -D @capacitor/cli@^8
-          npx cap init "MoonRio Ludo" "com.moonrio.ludo" --web-dir=www
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "MoonRio Ludo" "com.moonrio.ludo" --web-dir www
           npx cap add android
-          npx cap sync android
+
+      - name: Add Microphone & Audio Permissions
+        run: |
+          python3 - <<'EOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          perms = [
+              ("android.permission.INTERNET", '<uses-permission android:name="android.permission.INTERNET" />'),
+              ("android.permission.RECORD_AUDIO", '<uses-permission android:name="android.permission.RECORD_AUDIO" />'),
+              ("android.permission.MODIFY_AUDIO_SETTINGS", '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'),
+              ("android.hardware.microphone", '<uses-feature android:name="android.hardware.microphone" android:required="false" />'),
+          ]
+          to_add = "\n".join("    " + tag for key, tag in perms if key not in xml)
+          if to_add and "</manifest>" in xml:
+              xml = xml.replace("</manifest>", to_add + "\n</manifest>", 1)
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(xml)
+
+          print("=== AndroidManifest.xml ===")
+          print(xml)
+          EOF
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
